@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>E 组工作流测试</title>
+<style>
+  body { font-family: 'Segoe UI',system-ui,sans-serif; background:#1a1a2e; color:#e0e0e0; padding:24px; }
+  h1 { color:#e94560; }
+  .row { display:flex; gap:12px; margin:16px 0; align-items:end; }
+  .field { display:flex; flex-direction:column; gap:4px; }
+  .field label { font-size:12px; color:#888; }
+  .field input,.field select { background:#0f3460; border:1px solid #1a4a7a; color:#e0e0e0; padding:8px 12px; border-radius:4px; font-size:13px; min-width:140px; }
+  button { padding:10px 24px; border:none; border-radius:4px; cursor:pointer; font-size:14px; font-weight:600; background:#e94560; color:#fff; }
+  button:disabled { background:#555; }
+  pre { background:#16213e; border:1px solid #0f3460; border-radius:8px; padding:16px; min-height:300px; font-family:'Cascadia Code',monospace; font-size:12px; line-height:1.6; white-space:pre-wrap; overflow-x:auto; }
+</style>
+</head>
+<body>
+<h1>E 组工作流测试</h1>
+<div class="row">
+  <div class="field"><label>项目</label><input id="proj" value="demo-paper"></div>
+  <div class="field"><label>checkpoint</label><select id="cp"><option value="idle">idle</option><option value="draft_done" selected>draft_done</option><option value="polish_done">polish_done</option><option value="check_done">check_done</option></select></div>
+  <div class="field"><label>意图</label><input id="intent" placeholder="可选" style="width:200px"></div>
+  <button id="btn" onclick="run()">执行</button>
+</div>
+<pre id="out">等待执行...</pre>
+
+<script>
+const API='http://localhost:8000';
+async function run(){
+  const btn=document.getElementById('btn'),out=document.getElementById('out');
+  const proj=document.getElementById('proj').value,cp=document.getElementById('cp').value,intent=document.getElementById('intent').value;
+  btn.disabled=true; out.textContent='写入request.json...\n';
+
+  // 1. 写 request.json
+  const r1=await fetch(API+'/api/request/E',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project:proj,checkpoint:cp,trigger:'manual',intent})});
+  const d1=await r1.json();
+  if(d1.status!=='ok'){ out.textContent='写入失败: '+JSON.stringify(d1); btn.disabled=false; return; }
+
+  // 2. 调 run() — 直接用 fetch 拿完整响应
+  out.textContent+='调用 run()...\n';
+  const r2=await fetch(API+'/api/tasks/'+proj+'/E/stream');
+  const text=await r2.text();
+
+  // 解析所有 SSE 事件
+  const events=text.split('\n\n').filter(Boolean).map(block=>{
+    const lines=block.split('\n');
+    for(const l of lines){
+      if(l.startsWith('data: ')){
+        try{ return JSON.parse(l.slice(6)); }catch(e){ return {raw:l}; }
+      }
+    }
+    return null;
+  }).filter(Boolean);
+
+  out.textContent+='收到 '+events.length+' 个SSE事件\n\n';
+
+  // 找 done 事件
+  const done=events.find(e=>e.stage==='done');
+  if(!done){ out.textContent+='未找到done事件!\n原始响应:\n'+text.slice(0,2000); btn.disabled=false; return; }
+
+  const r=done.result||{};
+  out.textContent+='=== DONE 事件的 result 字段 ===\n'+JSON.stringify(r,null,2)+'\n\n';
+
+  // 渲染
+  out.textContent+='=== 解析结果 ===\n';
+  out.textContent+='next: '+r.next+'\n';
+  out.textContent+='done: '+JSON.stringify(r.done)+'\n';
+  out.textContent+='notes: '+(r.notes||'(空)')+'\n';
+  out.textContent+='skills_to_invoke: '+(r.skills_to_invoke?r.skills_to_invoke.skills.join(', '):'(无)')+'\n';
+  out.textContent+='gates: '+((r.gates||[]).length)+' 道\n';
+  (r.gates||[]).forEach(g=>{
+    out.textContent+='  '+g.gate_id+' ['+g.status+'] score='+g.score+' '+g.name_zh+'\n';
+    (g.issues||[]).forEach(i=>out.textContent+='    - '+i+'\n');
+  });
+
+  btn.disabled=false;
+}
+</script>
+</body>
+</html>

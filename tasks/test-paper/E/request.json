@@ -1,0 +1,11 @@
+{
+  "_meta": {
+    "task": "workflow",
+    "project": "test-paper",
+    "paper_dir": "D:\\桌面\\AutoResearch\\tasks\\test-paper",
+    "created_at": "2026-07-20T14:56:18Z"
+  },
+  "checkpoint": "draft_done",
+  "trigger": "manual",
+  "intent": ""
+}
