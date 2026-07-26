@@ -183,9 +183,330 @@
   .progress-log-item { padding: 2px 0; color: #888; }
   .progress-log-item.active { color: #f59e0b; }
   .progress-log-item.done { color: #34d399; }
+
+  /* ── 协议弹窗中的查看按钮 ── */
+  .link-btn {
+      background: none;
+      border: none;
+      color: #3b82f6;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 4px 0;
+      margin-top: 4px;
+      text-decoration: none;
+      font-family: inherit;
+  }
+  .link-btn:hover {
+      text-decoration: underline;
+      color: #60a5fa;
+  }
+
+  /* ── 完整协议弹窗中的表格样式 ── */
+  .protocol-full-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 8px 0 12px;
+  }
+  .protocol-full-table th {
+      text-align: left;
+      padding: 4px 8px;
+      color: #94a3b8;
+      border-bottom: 1px solid #262b38;
+  }
+  .protocol-full-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #1a1d27;
+  }
+  .protocol-full-table .label { color: #94a3b8; }
+  .protocol-full-table .warn { color: #f59e0b; }
+  .protocol-full-table .danger { color: #f87171; }
+  /* ── 协议弹窗遮罩 ── */
+  #protocol-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  #protocol-overlay.hidden {
+      display: none;
+  }
+
+  /* ── 弹窗主体 ── */
+  #protocol-modal {
+      background: #1a1d27;
+      border: 1px solid #2a3040;
+      border-radius: 16px;
+      max-width: 700px;
+      width: 95%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+
+  #protocol-modal .header {
+      padding: 20px 24px 14px;
+      border-bottom: 1px solid #262b38;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+  }
+
+  #protocol-modal .header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8edf5;
+      margin: 0;
+  }
+
+  #protocol-modal .header .badge {
+      font-size: 11px;
+      background: #1e2a4a;
+      color: #60a5fa;
+      padding: 2px 12px;
+      border-radius: 12px;
+  }
+
+  #protocol-modal .body {
+      padding: 16px 24px 8px;
+      overflow-y: auto;
+      flex: 1;
+  }
+
+  #protocol-modal .body .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      line-height: 1.6;
+  }
+
+  /* ── 协议列表 ── */
+  .protocol-item {
+      background: #0f1117;
+      border: 1px solid #262b38;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.2s;
+  }
+
+  .protocol-item:hover {
+      border-color: #3d4555;
+  }
+
+  .protocol-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+      flex-shrink: 0;
+  }
+
+  .protocol-item .info {
+      flex: 1;
+  }
+
+  .protocol-item .info .name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e8edf5;
+  }
+
+  .protocol-item .info .desc {
+      font-size: 12px;
+      color: #6b7a8f;
+      margin-top: 2px;
+      line-height: 1.5;
+  }
+
+  .protocol-item .info .link {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+  }
+
+  .protocol-item .info .link:hover {
+      text-decoration: underline;
+  }
+
+  .protocol-item.checked {
+      border-color: #3b82f6;
+      background: #0f1a2e;
+  }
+
+  /* ── 底部 ── */
+  #protocol-modal .footer {
+      padding: 14px 24px 20px;
+      border-top: 1px solid #262b38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+  }
+
+  #protocol-modal .footer .hint {
+      font-size: 12px;
+      color: #6b7a8f;
+  }
+
+  #protocol-modal .footer .hint .highlight {
+      color: #f59e0b;
+  }
+
+  #protocol-modal .footer .actions {
+      display: flex;
+      gap: 10px;
+  }
+
+  #protocol-modal .footer .actions button {
+      padding: 10px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+  }
+
+  #protocol-modal .footer .btn-agree {
+      background: #3b82f6;
+      color: #fff;
+      opacity: 0.5;
+      cursor: not-allowed;
+  }
+
+  #protocol-modal .footer .btn-agree.active {
+      opacity: 1;
+      cursor: pointer;
+  }
+
+  #protocol-modal .footer .btn-agree.active:hover {
+      background: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+
+  #protocol-modal .footer .btn-decline {
+      background: transparent;
+      color: #6b7a8f;
+      padding: 10px 16px;
+  }
+
+  #protocol-modal .footer .btn-decline:hover {
+      color: #f87171;
+  }
+
+  /* ── 滚动条 ── */
+  #protocol-modal .body::-webkit-scrollbar {
+      width: 4px;
+  }
+  #protocol-modal .body::-webkit-scrollbar-track {
+      background: transparent;
+  }
+  #protocol-modal .body::-webkit-scrollbar-thumb {
+      background: #3d4555;
+      border-radius: 4px;
+  }
 </style>
 </head>
 <body>
+
+<!-- ────── 协议弹窗 ────── -->
+<div id="protocol-overlay">
+  <div id="protocol-modal">
+      <div class="header">
+          <h2>📋 使用协议确认</h2>
+          <span class="badge">v1.0</span>
+      </div>
+      <div class="body">
+          <div class="subtitle">
+              在开始使用 AutoResearch 之前，请仔细阅读并同意以下协议。
+              点击每条协议右侧的「查看完整协议」可阅读全文。
+          </div>
+
+          <!-- 协议1：AI 使用规范 -->
+          <div class="protocol-item" data-index="0">
+              <input type="checkbox" class="protocol-checkbox" id="chk-0">
+              <div class="info">
+                  <div class="name">📘 AI 使用规范协议</div>
+                  <div class="desc">
+                      <strong>核心原则：</strong>AI 是写作助手，不是作者。
+                      明确允许范围（润色、文献管理、格式检查等）与禁止红线（伪造数据、代写核心论证、未标注引用等）。
+                      包含 ICMJE/COPE 合规的 AI 使用披露建议。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(0)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议2：质量控制标准 -->
+          <div class="protocol-item" data-index="1">
+              <input type="checkbox" class="protocol-checkbox" id="chk-1">
+              <div class="info">
+                  <div class="name">📊 质量控制标准协议</div>
+                  <div class="desc">
+                      <strong>6 道质量 Gate：</strong>G1 引用核验 · G2 数据完整性 · G3 逻辑一致性 ·
+                      G4 过度声称检测 · G5 格式合规 · G6 隐私审查。
+                      每道 Gate 输出状态 (pass/warn/fail)、分数 (0-100) 及修复建议。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(1)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议3：数据隐私保护 -->
+          <div class="protocol-item" data-index="2">
+              <input type="checkbox" class="protocol-checkbox" id="chk-2">
+              <div class="info">
+                  <div class="name">🔒 数据隐私保护协议</div>
+                  <div class="desc">
+                      <strong>核心承诺：</strong>论文数据默认不离开本地环境。
+                      云端 AI 服务仅传输必要段落，HTTPS 加密。
+                      包含 G6 盲审自动检测（邮箱/机构/基金号/自我引用）、第三方服务数据流向说明。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(2)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议4：Skill 开发规范 -->
+          <div class="protocol-item" data-index="3">
+              <input type="checkbox" class="protocol-checkbox" id="chk-3">
+              <div class="info">
+                  <div class="name">⚙️ Skill 开发规范协议</div>
+                  <div class="desc">
+                      <strong>E 组工作流引擎：</strong>17 个 nature-skill 的注册、发现与编排框架。
+                      定义 Skill 目录结构、SKILL.md 路由协议、manifest.yaml 轴声明规范。
+                      状态机：idle → draft_done → polish_done → check_done → compile。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(3)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+      </div>
+
+      <div class="footer">
+          <div class="hint">
+              <span class="highlight">⚠️</span> 需要同意全部 4 项协议才能使用 AutoResearch
+          </div>
+          <div class="actions">
+              <button class="btn-decline" onclick="declineProtocol()">拒绝</button>
+              <button class="btn-agree" id="btn-agree" disabled>请勾选全部协议</button>
+          </div>
+      </div>
+  </div>
+</div>
 
 <!-- ── 左侧栏 ── -->
 <div id="sidebar">
@@ -1624,6 +1945,450 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeFormulaModal();
 });
+
+
+// ────────────────────────────────────────────────
+// 协议弹窗逻辑（使用 Markdown 文件内容）
+// ────────────────────────────────────────────────
+
+// ─── 协议数据（四个协议的完整内容） ───
+const PROTOCOLS = [
+    {
+        id: 'ai_usage',
+        title: '📘 AutoResearch AI 使用规范协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 是 AI 驱动的学术论文写作辅助平台。本协议界定 AI 辅助的<strong>允许范围</strong>与<strong>禁止红线</strong>，确保使用者在合规、负责任的前提下使用本工具。</p>
+            <p style="margin-bottom: 16px; color: #60a5fa; font-weight: 500;">核心原则：AI 是写作助手，不是作者。您对所提交的每一句话承担最终责任。</p>
+
+            <p><strong style="color: #e8edf5;">二、允许的 AI 使用范围</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>场景</th><th>说明</th></tr>
+                <tr><td>语言润色</td><td>改进语法、句式、词汇选择，提升学术表达质量</td></tr>
+                <tr><td>参考文献管理</td><td>检索文献、验证引用格式、生成 BibTeX 条目</td></tr>
+                <tr><td>格式检查</td><td>验证 LaTeX 模板合规性、期刊/学位论文格式要求</td></tr>
+                <tr><td>图表审核</td><td>检查图表分辨率、配色可访问性、多面板标签完整性</td></tr>
+                <tr><td>统计分析审计</td><td>验证 p 值报告、置信区间、样本量、多重比较校正</td></tr>
+                <tr><td>数据声明撰写</td><td>辅助生成 Data Availability Statement、FAIR 合规清单</td></tr>
+                <tr><td>论文精读</td><td>生成中英对照 Markdown 读书笔记，辅助文献理解</td></tr>
+                <tr><td>审稿模拟</td><td>生成预审稿意见，帮助发现论文潜在弱点</td></tr>
+                <tr><td>实验记录标准化</td><td>将原始实验材料格式化为标准日志</td></tr>
+            </table>
+
+            <p><strong style="color: #e8edf5;">三、严格禁止的 AI 使用行为</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #f87171;">伪造数据：</span>不得使用 AI 生成虚构的实验数据、图表、统计结果</li>
+                <li><span style="color: #f87171;">代写核心论证：</span>不得让 AI 替您构思论文的创新点、核心论点或研究设计</li>
+                <li><span style="color: #f87171;">未标注引用：</span>AI 检索并插入的文献必须经过您本人核实；不得将 AI 生成的虚假引用写入论文</li>
+                <li><span style="color: #f87171;">逃避查重：</span>不得使用 AI 对抄袭内容进行改写以规避查重检测</li>
+                <li><span style="color: #f87171;">冒充人类写作：</span>在期刊或学校要求披露 AI 使用的情况下，不得隐瞒 AI 辅助的事实</li>
+                <li><span style="color: #f87171;">泄露审稿内容：</span>不得将未发表的审稿中的论文上传至 AI 系统</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">四、AI 使用披露建议</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #e8edf5;">致谢部分：</span>"The authors used AutoResearch for language polishing and reference verification."</li>
+                <li><span style="color: #e8edf5;">方法部分：</span>如使用了 AI 辅助数据分析，需说明工具、版本、参数</li>
+                <li><span style="color: #e8edf5;">投稿信：</span>部分期刊要求在 Cover Letter 中声明 AI 使用</li>
+            </ul>
+            <p style="color: #94a3b8; font-size: 12px;">注意：不同期刊/学校政策可能不同，请查阅目标期刊或学校的最新规定。</p>
+
+            <p><strong style="color: #e8edf5;">五、作者责任</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li>您对论文中<strong>每一个数据点、每一条引用、每一个论证</strong>的准确性承担全部责任</li>
+                <li>您已<strong>逐条核实</strong> AI 生成或建议的所有参考文献</li>
+                <li>您已<strong>逐句审查</strong> AI 润色后的文本，确保其准确反映您的原意</li>
+                <li>您理解 AI 可能产生<strong>看似合理但实际错误</strong>的内容（幻觉），并已自行判断</li>
+                <li>您的论文核心智力贡献（研究设计、数据分析、结论推导）由您本人完成</li>
+            </ul>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>学术诚信承诺：</strong>我理解 AutoResearch 是写作辅助工具。我将对本论文的全部内容承担学术责任。
+                    我不会使用本工具伪造数据、代写核心论证、或隐瞒 AI 使用事实。如有违反，我愿意承担由此产生的全部学术诚信后果。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'quality',
+        title: '📊 AutoResearch 质量控制标准协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 通过 6 道质量 Gate 对论文进行自动化质量检查。每道 Gate 输出：</p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><strong>状态：</strong>pass（通过）/ warn（警告）/ fail（不通过）</li>
+                <li><strong>分数：</strong>0-100，反映该维度的质量水平</li>
+                <li><strong>问题列表：</strong>具体的问题描述和建议</li>
+            </ul>
+            <p style="margin-bottom: 16px; color: #f59e0b; font-weight: 500;">最低通过标准：所有 Gate 状态为 pass 或 warn，无 fail。</p>
+
+            <p><strong style="color: #e8edf5;">二、G1 — 引用核验</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>引用完整性</td><td>每个 <code>\\cite{key}</code> 在 refs.bib 中有对应条目</td></tr>
+                <tr><td>交叉引用有效性</td><td>每个 <code>\\ref{label}</code> 指向实际存在的 <code>\\label</code></td></tr>
+                <tr><td>引用覆盖率</td><td>长度 > 500 字符的章节至少含一条引用</td></tr>
+                <tr><td>参考文献文件</td><td>项目根目录存在 refs.bib</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，悬空引用 -5 分/个，缺 refs.bib -30 分</p>
+
+            <p><strong style="color: #e8edf5;">三、G2 — 数据完整性</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>图表引用完整性</td><td><code>\\ref{fig:}</code> / <code>\\ref{tab:}</code> 是否有对应 label</td></tr>
+                <tr><td>Label 使用率</td><td>已定义的 label 是否在正文中被引用</td></tr>
+                <tr><td>未解析引用</td><td>是否存在 LaTeX 编译产生的 <code>??</code> 标记</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，悬空图表引用 -5 分/个，<code>??</code> 标记 -10 分</p>
+
+            <p><strong style="color: #e8edf5;">四、G3 — 逻辑一致性</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>Abstract-Conclusion 术语重叠</td><td>核心术语是否一致</td></tr>
+                <tr><td>argument.md 覆盖度</td><td>声明的论点是否在正文中体现</td></tr>
+                <tr><td>章节结构完整性</td><td>是否包含 Introduction/Methods/Results/Conclusion</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 60 分 | 起始分 80，术语重叠不足 -20 分</p>
+
+            <p><strong style="color: #e8edf5;">五、G4 — 过度声称</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>绝对化词汇</td><td>"first ever" "never before" "revolutionary" 等</td></tr>
+                <tr><td>夸大修饰</td><td>"dramatically" "remarkably" "strikingly"</td></tr>
+                <tr><td>未限定的绝对词</td><td>"optimal"（无约束条件）"always" "never"</td></tr>
+                <tr><td>Introduction 承诺性表述</td><td>"we will prove/show/demonstrate"</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 60 分 | 起始分 100，过度声称 -3 分/次，承诺性表述 -5 分/个</p>
+
+            <p><strong style="color: #e8edf5;">六、G5 — 格式合规</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>LaTeX 基础结构</td><td><code>\\documentclass</code>、<code>\\begin{document}</code>、<code>\\end{document}</code></td></tr>
+                <tr><td>元信息完整性</td><td><code>\\title</code>、<code>\\author</code></td></tr>
+                <tr><td>参考文献配置</td><td><code>\\bibliography</code> 或等价命令</td></tr>
+                <tr><td>花括号配对</td><td><code>{</code> 和 <code>}</code> 数量一致</td></tr>
+                <tr><td>环境配对</td><td>每个 <code>\\begin{env}</code> 有对应 <code>\\end{env}</code></td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，缺少基础结构 -15 分/项，花括号不配对 -20 分</p>
+
+            <p><strong style="color: #e8edf5;">七、G6 — 隐私审查</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>邮箱地址</td><td><code>\\author{}</code> 或正文中的 email</td></tr>
+                <tr><td>机构信息</td><td>大学/学院/研究所/实验室名称</td></tr>
+                <tr><td>ORCID</td><td>ORCID 标识符</td></tr>
+                <tr><td>基金号</td><td>5 位以上数字（可能为基金编号）</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，每个邮箱 -10 分，存在机构信息 -10 分</p>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>质量承诺：</strong>我已了解 6 道质量 Gate 的检查标准和通过条件。我将认真对待每条 Gate 提出的问题，逐项修复后再提交编译。我理解自动检查不能替代人工审稿。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'privacy',
+        title: '🔒 AutoResearch 数据隐私保护协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 在本地环境（Claude Code）中运行，处理您的学术论文。我们理解学术写作的特殊性——未发表的手稿、双盲审稿要求、以及研究数据的敏感性。</p>
+            <p style="margin-bottom: 16px; color: #60a5fa; font-weight: 500;">核心承诺：您的论文数据默认不离开您的本地环境。当使用云端 AI 服务时，您有权了解数据传输的范围和风险。</p>
+
+            <p><strong style="color: #e8edf5;">二、数据存储位置</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>数据类型</th><th>存储位置</th><th>说明</th></tr>
+                <tr><td>论文 .tex 源文件</td><td>本地 tasks/ 目录</td><td>由您完全控制</td></tr>
+                <tr><td>参考文献 .bib 文件</td><td>本地 tasks/ 目录</td><td>可能包含未发表文献</td></tr>
+                <tr><td>编译产物 PDF</td><td>本地 tasks/<项目>/build/</td><td>不自动上传</td></tr>
+                <tr><td>Git 版本历史</td><td>本地 .git/ 目录</td><td>每次修改自动 commit</td></tr>
+                <tr><td>论文 PDF 缓存</td><td>本地 cache/ 目录</td><td>arXiv 下载的论文缓存</td></tr>
+                <tr><td style="color: #f59e0b;">公式识别图片</td><td style="color: #f59e0b;">经 SimpleTex API 传输</td><td style="color: #f59e0b;">仅当使用公式识别功能时</td></tr>
+            </table>
+
+            <p><strong style="color: #e8edf5;">三、AI 服务数据传输</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>场景</th><th>传输内容</th><th>接收方</th></tr>
+                <tr><td>段落润色</td><td>选中的段落文本 + 上下文摘要</td><td>您配置的 AI 提供商</td></tr>
+                <tr><td>全文处理</td><td>论文结构骨架 + 分段文本</td><td>您配置的 AI 提供商</td></tr>
+                <tr><td>引用检索</td><td>claim 文本片段（非全文）</td><td>Semantic Scholar / PubMed</td></tr>
+            </table>
+
+            <p style="margin-top: 12px;"><strong style="color: #e8edf5;">风险与缓解措施</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #f87171;">AI 提供商数据留存：</span>选择承诺不用于训练的提供商</li>
+                <li><span style="color: #f87171;">传输中截获：</span>所有 API 调用使用 HTTPS 加密</li>
+                <li><span style="color: #f87171;">未发表论文泄露：</span>敏感论文仅在本地处理</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">四、盲审合规（G6 自动检测）</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li>邮箱地址（<span style="color: #6b7a8f;">author@university.edu</span>）</li>
+                <li>机构名称（<span style="color: #6b7a8f;">"University of ...""... 大学"</span>）</li>
+                <li>ORCID 标识符</li>
+                <li>基金编号</li>
+                <li style="color: #f59e0b;">人工确认项：自我引用人称 · 致谢 · 匿名数据仓库 · PDF 元数据 · 图表水印 · 附录</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">五、第三方服务数据</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>服务</th><th>用途</th><th>数据传输</th></tr>
+                <tr><td>SimpleTex</td><td>公式图片 → LaTeX</td><td>上传公式图片</td></tr>
+                <tr><td>Semantic Scholar</td><td>文献检索</td><td>发送检索关键词</td></tr>
+                <tr><td>arXiv</td><td>论文下载</td><td>请求论文元数据</td></tr>
+                <tr><td>Crossref</td><td>引用验证</td><td>发送 DOI/标题</td></tr>
+            </table>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>隐私承诺：</strong>我已了解 AutoResearch 的数据处理方式、数据传输范围及潜在风险。
+                    我将根据论文学术敏感性自行判断是否使用云端 AI 服务。对于双盲审稿，我将在提交前完成 G6 检查和人工匿名化核对。
+                    我将妥善保管 API Key，不将其分享给未授权人员。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'skill',
+        title: '⚙️ AutoResearch Skill 开发规范协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">nature-skill 是 AutoResearch 的能力单元。每个 Skill 是一个独立的 Claude Code Skill，遵循统一的目录结构、接口规范和注册机制。</p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><strong>单一职责：</strong>一个 Skill 只做一件事，做好一件事</li>
+                <li><strong>零代码修改集成：</strong>复制到 .claude/skills/ 即可使用</li>
+                <li><strong>静态层 + 动态层分离：</strong>可复用内容放 static/，路由逻辑放 SKILL.md</li>
+                <li><strong>可编排：</strong>通过 E 组 SkillRegistry 注册后可被工作流引擎自动调度</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">二、Skill 目录结构</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 12px; color: #bcd; overflow-x: auto;">
+.claude/skills/&lt;skill-name&gt;/
+├── SKILL.md          # 必填：Skill 入口，含路由协议
+├── manifest.yaml      # 必填：轴声明、文件映射、按需引用表
+├── static/            # 必填：可复用的静态内容片段
+│   └── core/          # 核心原则、工作流、失败模式
+│       ├── stance.md
+│       ├── workflow.md
+│       └── failure-modes.md
+├── references/        # 可选：深度参考资料
+└── scripts/           # 可选：辅助脚本</pre>
+
+            <p><strong style="color: #e8edf5;">三、SKILL.md 路由协议</strong></p>
+            <p style="color: #94a3b8; font-size: 12px;">SKILL.md 正文必须包含以下 5 步路由协议：</p>
+            <ol style="margin: 4px 0 12px 20px; color: #bcd; font-size: 12px;">
+                <li>Load manifest + always_load 文件</li>
+                <li>检测请求的轴值（从 manifest 的 detect 提示 + 用户输入）</li>
+                <li>加载匹配的 static/ 片段（只加载选中的，不加载全部）</li>
+                <li>按优先级应用：paper_type → section → journal → language</li>
+                <li>按需引用 references/（不设为默认加载）</li>
+            </ol>
+
+            <p><strong style="color: #e8edf5;">四、manifest.yaml 轴声明规范</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 11px; color: #bcd; overflow-x: auto;">
+version: "1.0"
+skill: &lt;skill-name&gt;
+
+always_load:
+  - static/core/stance.md
+  - static/core/workflow.md
+
+axes:
+  paper_type:
+    detect: "从用户输入推断"
+    values:
+      research: static/paper-type/research.md
+      review: static/paper-type/review.md
+  language:
+    detect: "从草稿文本检测"
+    values:
+      zh: static/lang/zh.md
+      en: static/lang/en.md
+
+references:
+  on_demand:
+    phrasebank: references/academic-phrasebank.md</pre>
+
+            <p><strong style="color: #e8edf5;">五、注册到 E 组 SkillRegistry</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 11px; color: #bcd; overflow-x: auto;">
+S("sysu-polish", "1.0.0",
+  "中山大学学位论文润色: 基于 nature-polishing，叠加中大学位论文格式规范",
+  "polish",
+  ["draft_done", "polish_done"],
+  "润色后的中大格式合规论文",
+  ["G1", "G2", "G3", "G4", "G5", "G6"],
+),</pre>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>开发者承诺：</strong>我开发的 nature-skill 遵循本规范定义的目录结构、接口标准和注册机制。
+                    我的 Skill 不包含硬编码的 API Key、密码或其他敏感信息。
+                    我的 Skill 的 static/ 内容为原创或符合引用来源的许可协议。
+                </p>
+            </div>
+        `
+    }
+];
+
+// ─── 显示完整协议弹窗 ───
+function showProtocol(index) {
+    const p = PROTOCOLS[index];
+    if (!p) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'protocol-full-overlay';
+    overlay.style.cssText = `
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(6px);
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 20px;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background: #1a1d27;
+        border: 1px solid #2a3040;
+        border-radius: 16px;
+        max-width: 780px;
+        width: 100%;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+        overflow: hidden;
+    `;
+
+    modal.innerHTML = `
+        <div style="padding: 16px 24px; border-bottom: 1px solid #262b38; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+            <div>
+                <h3 style="font-size: 18px; font-weight: 700; color: #e8edf5; margin: 0;">${p.title}</h3>
+                <span style="font-size: 11px; color: #6b7a8f;">${p.version}</span>
+            </div>
+            <button onclick="this.closest('#protocol-full-overlay').remove()" style="background: none; border: none; color: #6b7a8f; font-size: 24px; cursor: pointer; padding: 0 8px;">✕</button>
+        </div>
+        <div style="padding: 20px 24px; overflow-y: auto; flex: 1; font-size: 13px; line-height: 1.8; color: #c8d0dc;">
+            ${p.content}
+        </div>
+        <div style="padding: 12px 24px; border-top: 1px solid #262b38; display: flex; justify-content: flex-end; flex-shrink: 0;">
+            <button onclick="this.closest('#protocol-full-overlay').remove()" style="padding: 8px 24px; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">我已阅读，关闭</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) this.remove();
+    });
+}
+
+// ─── 协议弹窗控制逻辑 ───
+const overlayEl = document.getElementById('protocol-overlay');
+const checkboxes = document.querySelectorAll('.protocol-checkbox');
+const agreeBtn = document.getElementById('btn-agree');
+const STORAGE_KEY = 'autoresearch_protocol_agreed_v2';
+
+function hasAgreed() {
+    return localStorage.getItem(STORAGE_KEY) === 'true';
+}
+
+function allChecked() {
+    let checked = true;
+    checkboxes.forEach(cb => { if (!cb.checked) checked = false; });
+    return checked;
+}
+
+function updateAgreeBtn() {
+    if (allChecked()) {
+        agreeBtn.disabled = false;
+        agreeBtn.classList.add('active');
+        agreeBtn.textContent = '✅ 同意并继续';
+    } else {
+        agreeBtn.disabled = true;
+        agreeBtn.classList.remove('active');
+        agreeBtn.textContent = '请勾选全部协议';
+    }
+}
+
+checkboxes.forEach(cb => {
+    cb.addEventListener('change', function() {
+        const item = this.closest('.protocol-item');
+        if (this.checked) {
+            item.classList.add('checked');
+        } else {
+            item.classList.remove('checked');
+        }
+        updateAgreeBtn();
+    });
+});
+
+function agreeProtocol() {
+    if (!allChecked()) return;
+    localStorage.setItem(STORAGE_KEY, 'true');
+    overlayEl.classList.add('hidden');
+    console.log('✅ 用户已同意全部协议');
+}
+
+function declineProtocol() {
+    const really = confirm(
+        '⚠️ 拒绝协议将无法使用 AutoResearch。\n\n' +
+        '你可以在后续通过页面底部 "📋 协议" 链接重新阅读并同意。\n\n' +
+        '确定要拒绝吗？'
+    );
+    if (really) {
+        localStorage.setItem(STORAGE_KEY, 'false');
+        overlayEl.classList.add('hidden');
+        console.warn('⚠️ 用户拒绝了协议');
+        setStatus('⚠️ 请阅读并同意使用协议', true);
+    }
+}
+
+agreeBtn.addEventListener('click', agreeProtocol);
+
+// ─── 初始化 ───
+if (hasAgreed()) {
+    overlayEl.classList.add('hidden');
+    console.log('✅ 用户已同意协议，跳过弹窗');
+} else {
+    overlayEl.classList.remove('hidden');
+    checkboxes.forEach(cb => {
+        cb.checked = false;
+        cb.closest('.protocol-item').classList.remove('checked');
+    });
+    updateAgreeBtn();
+    console.log('📋 显示协议弹窗');
+}
+
+// ─── 底部"协议"入口 ───
+function addProtocolLink() {
+    const statusBar = document.getElementById('status');
+    if (statusBar) {
+        const link = document.createElement('span');
+        link.style.cssText = 'margin-left: 16px; color: #3b82f6; cursor: pointer; font-size: 12px;';
+        link.textContent = '📋 协议';
+        link.onclick = function() {
+            localStorage.setItem(STORAGE_KEY, 'false');
+            location.reload();
+        };
+        statusBar.appendChild(link);
+    }
+}
+setTimeout(addProtocolLink, 1000);
+
+
 </script>
 
 <!-- ── 公式识别模态 ── -->
