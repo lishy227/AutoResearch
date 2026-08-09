@@ -281,7 +281,6 @@ def _run_lang_check_full(
     outline_text = _build_outline_text(proj_dir)
     total = len(chunks)
     all_issues: list[dict] = []
-    protector = LatexProtector()
 
     for i, chunk in enumerate(chunks, 1):
         file = chunk.get("file", "")
@@ -307,24 +306,9 @@ def _run_lang_check_full(
                      "message": f"语言检查失败（{file}）: {e}",
                      "fix": "请检查 .env 中 LLM_API_KEY 配置"}]
 
-        # LaTeX 保护区过滤（块级，行号未映射前执行）
-        try:
-            results = [
-                CheckResult(
-                    type=r.get("type", "style"),
-                    line=r.get("line", 1),
-                    message=r.get("message", ""),
-                    fix=r.get("fix", ""),
-                )
-                for r in output
-            ]
-            filtered = protector.filter(results, chunk["text"])
-            removed = len(results) - len(filtered)
-            if removed > 0:
-                logger.info("过滤了 %d 条 LaTeX 区内误报（%s）", removed, file)
-            output = check_results_to_frontend(filtered)
-        except Exception:
-            pass
+        # 注：不再做 LaTeX 保护区过滤 —— check_language 内部已通过
+        # latex_to_text 剥离 LaTeX 命令（行号 1:1），LLM 接触不到 LaTeX，
+        # 事后按原始文本行号过滤反而会误杀真实 issue（行号错位）。
 
         # 行号映射：块内行号 → 合并视图行号
         for r in output:

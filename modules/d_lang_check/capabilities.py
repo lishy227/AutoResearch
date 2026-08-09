@@ -20,6 +20,7 @@ import logging
 from typing import Optional
 
 from .llm_service import call_llm, parse_json_response, LLMServiceError
+from autolib.tex_text import latex_to_text
 from .llm_prompts import (
     LANG_CHECK_SYSTEM, LANG_CHECK_USER,
     LANG_CHECK_SYSTEM_ZH, LANG_CHECK_USER_ZH,
@@ -90,10 +91,15 @@ def check_language(
     if not text or not text.strip():
         return []
 
+    # LaTeX → 纯文本（行号 1:1 保持）：LLM 只看到文本内容，不接触 LaTeX 命令
+    plain = latex_to_text(text)
+    if not plain or not plain.strip():
+        return []
+
     dims = ", ".join(focus) if focus else "grammar, spelling, tense, style, logic, punctuation"
 
     # 语言自动识别：中文文本走中文提示词，英文走英文提示词
-    lang = detect_text_language(text)
+    lang = detect_text_language(plain)
     if lang == "zh":
         system_prompt, user_tpl = LANG_CHECK_SYSTEM_ZH, LANG_CHECK_USER_ZH
         default_intent = "全面学术语言检查"
@@ -101,10 +107,11 @@ def check_language(
         system_prompt, user_tpl = LANG_CHECK_SYSTEM, LANG_CHECK_USER
         default_intent = "thorough academic language check"
     user_prompt = user_tpl.format(
-        text=text, focus=dims, intent=intent or default_intent
+        text=plain, focus=dims, intent=intent or default_intent
     )
 
-    logger.info("Language check: %d chars, lang=%s, focus=%s", len(text), lang, dims)
+    logger.info("Language check: %d chars (plain %d), lang=%s, focus=%s",
+                len(text), len(plain), lang, dims)
     raw = call_llm(
         system_prompt, user_prompt,
         temperature=0.1, json_mode=True, max_tokens=8192,
@@ -137,10 +144,18 @@ def check_language(
 
     results = []
     for item in items:
-        # 过滤 LLM 对"宁可多报"的过度响应：空条目（无问题/不检查）不是 issue
+        # 过滤 LLM 对"宁可多报"的过度响应：空条目/LaTeX 命令条目不是 issue
         _msg = (item.get("message") or item.get("reason") or "").strip()
-        if _msg.startswith("无问题") or _msg.startswith("无重大问题") \
-                or _msg.startswith("LaTeX 命令") or _msg.startswith("不检查"):
+        _empty_prefixes = (
+            "无问题", "无重大问题", "无需修改", "不应修改",
+            "不需要修改", "不检查", "此处无", "LaTeX命令", "LaTeX 命令",
+            "LaTeX 格式",
+        )
+        # 自我否定措辞（LLM 确认无问题但"宁可多报"仍输出）
+        _empty_markers = ("不算错误", "不算大问题", "可接受", "可保留", "无重大问题")
+        _conf = float(item.get("confidence", 0.5))
+        if (not _msg or _msg.startswith(_empty_prefixes)
+                or any(m in _msg for m in _empty_markers) or _conf <= 0):
             continue
         sug = Suggestion(
             line=int(item.get("line", 0) or 0),
