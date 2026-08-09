@@ -1227,129 +1227,6 @@ async function submitRequest() {
 
 
 
-async function handleBTaskDone(data) {
-  if (data.stage !== 'done') return;
-  const result = data.result || {};
-  if (result.status === 'waiting_human_approval') {
-    renderBCheckpoint(result);
-    setStatus(`B组等待人工批准：${result.stage}`);
-    return;
-  }
-  state.bCheckpoint = null;
-  document.getElementById('result-content').innerHTML =
-    `<div class="ok">✅ ${esc(result.status || 'ok')}</div>\n📄 生成文件:\n${(result.files || []).map(f => '  📄 ' + esc(f)).join('\n')}`;
-  setStatus(`B组${result.status || '完成'}`);
-  await loadFileTree();
-  if (result.files?.length) {
-    state.activeFile = result.files[0];
-    await loadFile(state.activeFile);
-    await loadFileTree();
-  }
-}
-
-function renderBCheckpoint(result) {
-  const cp = result.checkpoint || {};
-  state.bCheckpoint = {run_id:result.run_id, stage:result.stage, checkpoint:cp};
-  const deliverables = Object.entries(cp.deliverables || {})
-    .map(([name, version]) => `<button class="checkpoint-artifact" onclick="openBArtifact('${esc(name)}', ${Number(version)})">${esc(name)} <span style="color:#666">v${esc(version)}</span></button>`)
-    .join('') || '<div style="color:#666">无版本化产物</div>';
-  if (Array.isArray(cp.quality_summary)) {
-    cp.quality_summary = cp.quality_summary.map(item => ({
-      ...item,
-      status: item.status === 'passed' ? 'pass' : item.status,
-    }));
-  }
-
-  const quality = (cp.quality_summary || [])
-    .map(item => `<div>${esc(item.skill_id)}：${esc(item.status)}，问题 ${esc(item.issues)}</div>`)
-    .join('') || '<div>阶段门禁已通过</div>';
-  const stages = ['RESEARCH_FRAMING','EVIDENCE_COLLECTION','EVIDENCE_SYNTHESIS','PAPER_PLANNING','DRAFTING','INTEGRITY_AUDIT','REVIEW','REVISION','RE_REVIEW','FINAL_AUDIT'];
-  const currentIndex = Math.max(0, stages.indexOf(result.stage));
-  const options = stages.slice(0, currentIndex + 1)
-    .map(stage => `<option value="${stage}" ${stage === result.stage ? 'selected' : ''}>${stage}</option>`)
-    .join('');
-  document.getElementById('result-content').innerHTML = `
-    <div class="checkpoint-card">
-      <h4>需要人工批准</h4>
-      <div class="checkpoint-meta">
-        <div>运行：${esc(result.run_id)}</div>
-        <div>已完成：${esc(result.stage)}</div>
-        <div>批准后进入：${esc(cp.next_stage || '')}</div>
-      </div>
-      <strong>阶段产物</strong><div class="checkpoint-quality">${deliverables}</div>
-      <strong>质量摘要</strong><div class="checkpoint-quality">${quality}</div>
-      <textarea id="b-checkpoint-feedback" rows="3" placeholder="批准备注；退回时必须填写具体修改意见"></textarea>
-      <select id="b-checkpoint-target">${options}</select>
-      <div class="checkpoint-actions">
-        <button class="btn-accept" onclick="approveBCheckpoint()">批准并继续</button>
-        <button class="btn-reject" onclick="rejectBCheckpoint()">退回修改</button>
-      </div>
-    </div>`;
-}
-
-async function openBArtifact(name, version) {
-  const cp = state.bCheckpoint;
-  if (!cp || !state.activeProject) return;
-  setStatus(`正在读取 ${name} v${version}…`);
-  const url = `${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint/artifact/${encodeURIComponent(name)}?run_id=${encodeURIComponent(cp.run_id)}&version=${encodeURIComponent(version)}`;
-  const res = await fetch(url);
-  const data = await res.json();
-  if (!res.ok) {
-    setStatus(`读取产物失败：${data.detail || res.status}`, true);
-    return;
-  }
-  document.getElementById('result-content').innerHTML = `
-    <div class="artifact-viewer">
-      <button class="btn-reject" style="padding:6px 12px;border:0;border-radius:4px;cursor:pointer;margin-bottom:8px" onclick="returnToBCheckpoint()">← 返回检查点</button>
-      <div style="color:#60a5fa;margin-bottom:8px">${esc(data.artifact_name)} v${esc(data.version)}</div>
-      <pre>${esc(JSON.stringify(data.payload, null, 2))}</pre>
-    </div>`;
-  setStatus(`正在查看 ${name} v${version}`);
-}
-
-function returnToBCheckpoint() {
-  if (!state.bCheckpoint) return;
-  renderBCheckpoint({
-    status:'waiting_human_approval',
-    run_id:state.bCheckpoint.run_id,
-    stage:state.bCheckpoint.stage,
-    checkpoint:state.bCheckpoint.checkpoint,
-  });
-  setStatus(`B组等待人工批准：${state.bCheckpoint.stage}`);
-}
-
-async function approveBCheckpoint() {
-  await submitBCheckpointAction('approve');
-}
-
-async function rejectBCheckpoint() {
-  const feedback = document.getElementById('b-checkpoint-feedback')?.value?.trim() || '';
-  if (!feedback) {
-    setStatus('退回检查点必须填写修改意见', true);
-    return;
-  }
-  await submitBCheckpointAction('reject');
-}
-
-async function submitBCheckpointAction(action) {
-  const cp = state.bCheckpoint;
-  if (!cp || !state.activeProject) return;
-  const feedback = document.getElementById('b-checkpoint-feedback')?.value?.trim() || '';
-  const body = {run_id:cp.run_id, feedback};
-  if (action === 'reject') body.target_stage = document.getElementById('b-checkpoint-target')?.value || cp.stage;
-  setStatus(action === 'approve' ? '正在批准检查点…' : '正在退回检查点…');
-  const res = await fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint/${action}`, {
-    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
-  });
-  const data = await res.json();
-  if (!res.ok) {
-    setStatus(`检查点操作失败：${data.detail || res.status}`, true);
-    return;
-  }
-  state.bCheckpoint = null;
-  startSSE(state.activeProject, 'B', handleBTaskDone, cp.run_id);
-}
-
 async function submitC(proj) {
   const scope = window._reqScope || 'selection';
   const sel = window._reqSelection || getSelectionInfo();
@@ -2212,6 +2089,7 @@ function startSSE(project, group, onDone, runId = null) {
   const query = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
   const es = new EventSource(`${API}/tasks/${encodeURIComponent(project)}/${group}/stream${query}`);
   state.sseSource = es;
+  state.sseTask = { project, group };
   
   es.onmessage = (e) => {
     const d = JSON.parse(e.data);
@@ -2226,6 +2104,12 @@ function startSSE(project, group, onDone, runId = null) {
         finishSSE();
         if (onDone) onDone(d);
       }
+    } else if (d.stage === 'cancelled') {
+      bar.classList.add('error');
+      log.innerHTML += `<div class="progress-log-item" style="color:#fbbf24">⏹ ${d.message}</div>`;
+      finishSSE();
+      hideResultActions();
+      setStatus('⏹ 任务已取消');
     } else if (d.stage === 'error') {
       bar.classList.add('error');
       log.innerHTML += `<div class="progress-log-item" style="color:#f87171">❌ ${d.message}</div>`;
@@ -2248,16 +2132,23 @@ function startSSE(project, group, onDone, runId = null) {
 
 function finishSSE() {
   if (state.sseSource) { state.sseSource.close(); state.sseSource = null; }
+  state.sseTask = null;
   document.getElementById('btn-abort').style.display = 'none';
   document.getElementById('progress-wrap').classList.remove('active');
 }
 
 function abortTask() {
+  const task = state.sseTask;
+  state.sseTask = null;
   if (state.sseSource) { state.sseSource.close(); state.sseSource = null; }
   document.getElementById('btn-abort').style.display = 'none';
   document.getElementById('progress-wrap').classList.remove('active');
   hideResultActions();
   setStatus('已中止');
+  // 真取消：通知后端停止执行中的模块任务（C/D/E 协作取消）
+  if (task && state.activeProject && task.group !== 'B') {
+    fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/${encodeURIComponent(task.group)}/cancel`, { method: 'POST' }).catch(() => {});
+  }
 }
 
 

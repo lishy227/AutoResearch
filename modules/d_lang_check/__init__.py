@@ -37,6 +37,8 @@ import os
 from pathlib import Path
 from typing import Callable, Optional
 
+from autolib.cancel import check_cancel
+
 from .capabilities import (
     check_language, academize_text, generate_titles,
     generate_abstract, paraphrase_text, check_citations,
@@ -92,6 +94,7 @@ __module_meta__ = {
 def run(
     paper_dir: str,
     progress: Optional[Callable] = None,
+    cancel_event: Optional[object] = None,
 ) -> list[dict] | dict | str:
     """执行 D 组任务。按 request.json 中的 action/_meta.task 字段分流。
 
@@ -105,10 +108,12 @@ def run(
     参数:
         paper_dir: 论文项目目录（tasks/{paper}/）
         progress:  可选进度回调 progress(stage, message, percent)
+        cancel_event: 可选取消信号（threading.Event），已取消则抛 TaskCancelled
     """
     proj_dir = Path(paper_dir)
 
     def _p(stage: str, msg: str, pct: int) -> None:
+        check_cancel(cancel_event)
         if progress:
             progress(stage, msg, pct)
 
@@ -161,7 +166,7 @@ def run(
     elif action == "academize":
         return _run_academize(req, proj_dir, _p)
     elif action == "lang_check":
-        return _run_lang_check(req, proj_dir, _p)
+        return _run_lang_check(req, proj_dir, _p, cancel_event)
     else:
         _p("error", f"未知任务类型: {action}", 0)
         return [{
@@ -175,6 +180,7 @@ def _run_lang_check(
     req: dict,
     proj_dir: Path,
     _p: Callable,
+    cancel_event: Optional[object] = None,
 ) -> list[dict]:
     """语言检查：D_LANG_SERVICE=mock 走 MockService（离线），默认走 DeepSeek。
 
@@ -186,7 +192,7 @@ def _run_lang_check(
     intent = req.get("intent", "")
 
     if scope == "full":
-        return _run_lang_check_full(req, proj_dir, _p, focus, intent)
+        return _run_lang_check_full(req, proj_dir, _p, focus, intent, cancel_event)
 
     text, context, focus, intent, scope = _parse_request(req, proj_dir)
 
@@ -264,6 +270,7 @@ def _run_lang_check_full(
     _p: Callable,
     focus: list[str],
     intent: str,
+    cancel_event: Optional[object] = None,
 ) -> list[dict]:
     """全文语言检查：按文件分块（merge_svc segments 坐标），逐块调 LLM。
 
@@ -288,6 +295,7 @@ def _run_lang_check_full(
 
     def _check_one(idx_chunk: tuple[int, dict]) -> dict:
         i, chunk = idx_chunk
+        check_cancel(cancel_event)
         file = chunk.get("file", "")
         base = int(chunk.get("start_line", 1))
         chunk_intent = intent

@@ -35,6 +35,8 @@ from datetime import datetime, timezone
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
+from autolib.cancel import check_cancel
+
 
 # ═══════════════════════════════════════════════════════════════
 # 区块 1: 数据模型
@@ -763,7 +765,8 @@ class WorkflowEngine:
 # 区块 7: 入口函数
 # ═══════════════════════════════════════════════════════════════
 
-def run(paper_dir: str, progress: Optional[Callable] = None) -> dict:
+def run(paper_dir: str, progress: Optional[Callable] = None,
+        cancel_event: Optional[object] = None) -> dict:
     """E 组工作流引擎单一入口。
 
     运行环境: Claude Code，无需手动安装 nature-skills。
@@ -772,6 +775,7 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> dict:
     参数:
         paper_dir: 论文项目目录（tasks/{paper}/）
         progress:  可选进度回调 progress(stage, message, percent)
+        cancel_event: 可选取消信号（threading.Event），已取消则抛 TaskCancelled
 
     返回:
         {
@@ -811,6 +815,7 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> dict:
         intent = ""
 
     # ── 执行工作流 ──
+    check_cancel(cancel_event)
     engine = WorkflowEngine(
         paper_dir=str(proj_dir),
         checkpoint=checkpoint,

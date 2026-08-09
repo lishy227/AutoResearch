@@ -48,7 +48,7 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 | 模块 | 状态 | 职责 |
 |---|---|---|
 | `b_agent` | ✅ 完整实现 | **论文生成 Agent 流水线**。六层架构：Intake（入口模式判断）→ StateMachine（14 个 Stage 状态机，暂停/恢复/重试/人工检查点）→ SkillRuntime（15 个内置 skill：clarify-research-question / plan-literature-search / search-literature / verify-sources / synthesize-evidence / plan-paper / write-sections / audit-integrity / review-paper / plan-revision / revise-paper / rereview-paper / final-audit / handoff-to-c / render-figures）→ Scheduler → LLM Provider（OpenAI 兼容，默认 DeepSeek）→ 校验器（确定性代码层校验，不依赖 prompt）。文献检索走 OpenAlex + Crossref，带缓存与 provenance 追踪。修订写回走 DocGraph。 |
-| `c_polish` | ✅ 已实现（DeepSeek 驱动） | 学术润色引擎。academic / concise / fluent 三风格 + selection / full 双 scope。request.json → preamble 自动剥离（\documentclass / \title / \author 等元信息）→ DeepSeek 润色（保留 \cite / \ref / \label 等 LaTeX 命令）→ 纯文本返回。API 失败降级返回原文。环境变量惰性读取 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL（与 D 组约定一致，兼容 DEEPSEEK_API_KEY）。 |
+| `c_polish` | ✅ 已实现（DeepSeek 驱动） | 学术润色引擎。academic / concise / fluent 三风格 + selection / full 双 scope。request.json → preamble 自动剥离（\documentclass / \title / \author 等元信息）→ DeepSeek 润色（保留 \cite / \ref / \label 等 LaTeX 命令）→ 纯文本返回。**full 模式按段落分块**（LaTeX 环境不拆，块 ≤3000 字符，串行润色后拼接，失败块保留原文）防输出截断。API 失败降级返回原文。环境变量惰性读取 LLM_API_KEY / LLM_BASE_URL / LLM_MODEL（与 D 组约定一致，兼容 DEEPSEEK_API_KEY）。 |
 | `d_lang_check` | ✅ 已实现（DeepSeek 驱动） | 学术语言工具箱：语言检查 / Academizer 学术风格转换 / 标题 & 摘要生成 / 5 维段落改写 / 引用完整性审计，6 大能力全部由 DeepSeek LLM 驱动（capabilities + llm_service + llm_prompts），`D_LANG_SERVICE=mock` 离线模式。**全文检查**：按文件分块（merge_svc segments 坐标）→ tex_text 剥离 → 中/英语言自动识别切提示词 → 线程池并发检查（max_workers=3）→ 行号映射回合并视图 → 按行号排序合并。preamble 不送检，公式/引用/LaTeX 命令不送检。详见下文「D 组全文检查数据流」。 |
 | `e_workflow` | ✅ 已实现 | 工作流状态机（idle → draft_done → polish_done → check_done → ready）+ SkillRegistry（17 个 nature-skill 元数据注册）+ **6 道质量 Gate**（G1 引用核验 / G2 数据完整性 / G3 逻辑一致性 / G4 过度声称 / G5 格式合规 / G6 隐私审查，正则扫描 .tex 真实执行）+ WorkflowEngine 编排。**Gate 阻断语义**：任一 Gate 未通过 → `gate_blocked=True` + `blocked_gates` 列出失败项，`next` 回退到 `retry_next`（check_done→check / polish_done→polish），不再放行到编译。 |
 
@@ -90,7 +90,7 @@ ThreadPoolExecutor(max_workers=3) 并发逐块调 DeepSeek
 | | `GET /api/compile/{name}/pdf` | 获取 PDF |
 | `formula.py` | `POST /api/formula/...` | 公式识别（SimpleTex/Mathpix） |
 | `request.py` | `POST /api/request/...` | C/D/E 请求文件（request.json）写入（备用入口，前端走 edit/preview 与 /api/b/*） |
-| `tasks.py` | SSE | C/D/E 任务执行流式通道（done 事件带 result 才结束流） |
+| `tasks.py` | SSE | C/D/E 任务执行流式通道（done 事件带 result 才结束流）；`POST /api/tasks/{project}/{group}/cancel` 真取消（协作式：模块在关键循环点检查 cancel_event 抛 TaskCancelled → SSE 推 cancelled 事件，前端 abort 按钮调用） |
 | `git.py` | `GET /api/git/...` | Git 版本管理（log/diff/revert） |
 
 ### server/services — 后端服务
@@ -173,10 +173,11 @@ pip install pytest
 pytest tests/ -q
 ```
 
-覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性、E 组 6 道 Gate 与阻断语义、C 组润色（env 惰性读取 / preamble 剥离 / API 降级）。当前 **166 用例全绿**。
+覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性、E 组 6 道 Gate 与阻断语义、C 组润色（env 惰性读取 / preamble 剥离 / API 降级）、取消机制（autolib.cancel + C 组 full 分块环境保护 + cancel 端点）。当前 **196 用例全绿**。
 
 ## 已知限制
 
+- 任务取消为**块粒度**：C/D/E 在关键循环点检查取消信号，正在执行的单个 LLM 请求无法中断（等当前块完成，下一块前生效）
 - D 组默认走 DeepSeek（.env 配 LLM_API_KEY）；`D_LANG_SERVICE=mock` 可切离线模式（mock 仅覆盖选区检查，全文检查走 LLM）
 - D 组并发（max_workers=3）下**术语一致性**（跨块维度）检查变弱 —— 已知可接受牺牲
 - tex_text 剥离公式后，依赖公式变量的句子可能被报"成分残缺"（如"其中$K$为类别总数"→"其中为类别总数"）—— 剥离副作用的假阳性
