@@ -137,6 +137,11 @@ def check_language(
 
     results = []
     for item in items:
+        # 过滤 LLM 对"宁可多报"的过度响应：空条目（无问题/不检查）不是 issue
+        _msg = (item.get("message") or item.get("reason") or "").strip()
+        if _msg.startswith("无问题") or _msg.startswith("无重大问题") \
+                or _msg.startswith("LaTeX 命令") or _msg.startswith("不检查"):
+            continue
         sug = Suggestion(
             line=int(item.get("line", 0) or 0),
             start=int(item.get("start", 0)),
