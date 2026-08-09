@@ -88,6 +88,7 @@ LANG_CHECK_SYSTEM = """你是一位为顶级期刊审稿的资深学术编辑。
     {
       "type": "grammar | spelling | tense | style | punctuation",
       "line": <1-based 行号>,
+      "original": "<有问题的原文片段，逐字摘录，用于定位>",
       "message": "<问题的中文说明>",
       "fix": "<建议修正后的文本>",
       "confidence": <0.0-1.0>
