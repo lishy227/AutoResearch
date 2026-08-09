@@ -1,4 +1,4 @@
-﻿"""
+"""
 compile_svc.py — LaTeX 编译服务
 
 用法:

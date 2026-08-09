@@ -1,4 +1,4 @@
-﻿"""
+"""
 latex_parser.py — LaTeX 结构化解析器
 
 从 .tex 源码中提取论文结构：Section 树、label 定位、引用关系。

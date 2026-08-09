@@ -832,7 +832,7 @@ class SkillRuntime:
 
     @staticmethod
     def _strip_invented_figures(paper: dict[str, Any], figure_specs: dict[str, Any]) -> None:
-        """Remove \includegraphics and figure environments whose target file is
+        r"""Remove \includegraphics and figure environments whose target file is
         not present in figure_specs.figures.  Modifies ``paper`` in place."""
         allowed = {
             fig["filename"] for fig in figure_specs.get("figures", [])
