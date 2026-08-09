@@ -330,7 +330,7 @@ def paraphrase_result_to_frontend(result: ParaphraseResult) -> dict:
 
 @dataclass
 class CitationIssue:
-    """单条引用遗漏问题。
+    r"""单条引用遗漏问题。
 
     Writefull Cite 三阶段审计流水线（任务拆解 P17）:
       1. Claim 识别 — Writefull Cite API 判断「常识」vs「需要引用的观点」(高召回率)

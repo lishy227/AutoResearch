@@ -29,7 +29,13 @@ D 组 — 学术语言工具箱（Writefull 方向）
   generate_title(text, ...)    → list[TitleCandidate]  标题生成
   generate_abstract(text, ...) → str / AbstractResult  摘要生成
 
-任务从 D/request.json 读取，结构见 docs/request-schema.md
+Capabilities:
+  1. lang_check         — Grammar, spelling, tense, style, logic checking
+  2. academize          — Academic style transfer (informal → formal)
+  3. generate_title     — 5 candidate titles (method/conclusion/question/concise/descriptive)
+  4. generate_abstract  — B-M-R-C structured abstract generation
+  5. paraphrase         — 5-dimension paragraph rewriting
+  6. cite_check         — Citation completeness audit (3-stage pipeline)
 
 架构（任务拆解 P10 "接口适配层"）:
   __init__.py           ← 入口 + 流水线编排 + 任务分流

@@ -267,3 +267,82 @@ class LatexProtector:
         """一站式：扫描 + 过滤。"""
         self.scan(text)
         return self.filter(results)
+
+
+# ═══════════════════════════════════════════════════════════════
+# strip-restore 拆装法（LLM 场景）
+# ═══════════════════════════════════════════════════════════════
+
+# 占位符前缀/后缀。若与原文冲突会动态追加随机后缀，见 strip_latex()。
+_TOKEN_PREFIX = "<<LATEX_"
+_TOKEN_SUFFIX = ">>"
+
+
+def strip_latex(text: str) -> tuple[str, dict[str, str]]:
+    """Strip（拆）：把所有 LaTeX 保护区替换为占位符，返回 (纯净文本, 映射表)。
+
+    用法：
+        protected_text, latex_map = strip_latex(text)
+        llm_output = your_llm(protected_text)
+        result = restore_latex(llm_output, latex_map)
+
+    实现：基于 LatexProtector.scan() 的保护区列表，从后往前替换。
+    - 完全被外层包含的内层区域：外层替换后自然覆盖，跳过
+    - 部分重叠（如注释跨入数学公式）：保守丢弃外层，只保留已替换的内层
+    - 占位符与原文冲突时自动追加随机后缀，保证可逆
+
+    Returns:
+        (protected_text, latex_map)：latex_map 为 {占位符: 原始片段}，
+        可传 restore_latex() 还原。文本无保护区时 latex_map 为空 dict。
+    """
+    regions = LatexProtector().scan(text)
+    if not regions:
+        return text, {}
+
+    regions.sort(key=lambda r: (r.start, r.end))
+
+    latex_map: dict[str, str] = {}
+    covered: list[tuple[int, int]] = []  # 已替换区间（start, end），按 start 升序
+    out = text
+
+    for r in reversed(regions):  # 从后往前，保证未处理区间的偏移不受已替换影响
+        # 完全被已替换区间包含 → 跳过（外层替换会覆盖它）
+        if any(cs <= r.start and r.end <= ce for cs, ce in covered):
+            continue
+        # 与已替换区间部分重叠 → 保守丢弃外层（保内层更精确）
+        if any(r.start < ce and cs < r.end for cs, ce in covered):
+            continue
+
+        token = _unique_token(text, latex_map, len(latex_map))
+        latex_map[token] = text[r.start:r.end]
+        out = out[:r.start] + token + out[r.end:]
+        covered.append((r.start, r.end))
+        covered.sort()
+
+    return out, latex_map
+
+
+def restore_latex(text: str, latex_map: dict[str, str]) -> str:
+    """Restore（装）：把占位符换回原始 LaTeX 片段。
+
+    对 strip_latex() 的映射表做逆替换；未出现在映射里的文本原样保留。
+    映射为空时直接返回原文本。
+    """
+    if not latex_map:
+        return text
+    # 按 token 长度降序替换，避免前缀碰撞（正常等长，防御性处理）
+    for token in sorted(latex_map, key=len, reverse=True):
+        text = text.replace(token, latex_map[token])
+    return text
+
+
+def _unique_token(text: str, latex_map: dict[str, str], index: int) -> str:
+    """生成不与原文/已有映射冲突的占位符。"""
+    import secrets
+
+    base = f"{_TOKEN_PREFIX}{index}{_TOKEN_SUFFIX}"
+    token = base
+    used = set(latex_map)
+    while token in used or token in text:
+        token = f"{_TOKEN_PREFIX}{index}_{secrets.token_hex(2)}{_TOKEN_SUFFIX}"
+    return token

@@ -1,4 +1,4 @@
-"""
+r"""
 cite_checker.py — CiteCheckerService: Writefull Cite 引用遗漏检测
 
 对齐任务拆解 P17 "Writefull Cite 引用检测" + P18 "实现方案" + P19 "API 设计":
