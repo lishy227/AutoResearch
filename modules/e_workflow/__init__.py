@@ -1,7 +1,8 @@
 """
 E 组 — 流程编排与标准化组 (nature-skills 方向)
 
-AutoResearch 的中央编排器：管理全部 17 个 nature-skill 的注册、发现与编排，
+AutoResearch 的中央编排器：管理 4 个内嵌实体 nature-skill（academic-search /
+citation / polishing / reviewer）的注册、发现与编排，
 驱动 6 道质量 Gate，基于 checkpoint 状态机推进论文流水线。
 
 运行环境: Claude Code（无需手动安装 nature-skills）
@@ -10,7 +11,7 @@ AutoResearch 的中央编排器：管理全部 17 个 nature-skill 的注册、�
 任务从 E/request.json 读取，结构见 docs/request-schema.md
 
 ### 功能说明
-- Skill 注册/发现/编排: 管理 17 个 nature-skill 的元数据和调用策略
+- Skill 注册/发现/编排: 管理 4 个内嵌实体 nature-skill 的元数据和调用策略
 - 6 道质量 Gate: G1引用核验 / G2数据完整性 / G3逻辑一致性 / G4过度声称 / G5格式合规 / G6隐私审查
 - 工作流状态机: idle → draft_done → polish_done → check_done → ready
 - 论文上下文准备: 利用 autolib 为 Skill 调用装配结构化上下文
@@ -18,7 +19,7 @@ AutoResearch 的中央编排器：管理全部 17 个 nature-skill 的注册、�
 ### 外部依赖
 - autolib: LatexParser, DocGraph, find_main_tex
 - server.services.context_svc: build_context, read_argument
-- nature-skills: 17 个 Claude Code Skill（来自 nature-skills 仓库，LLM 调用由 Claude Code 管理）
+- nature-skills: 4 个内嵌实体 Skill（academic-search/citation/polishing/reviewer，LLM 调用由 Claude Code 管理）
 
 ### 产出影响
 - 涉及的 .tex section: 全部
@@ -85,105 +86,39 @@ class SkillRegistry:
         self._register_all()
 
     def _register_all(self):
-        """注册全部 17 个 nature-skill。"""
+        """注册项目内嵌实体的 4 个 nature-skill。
+
+        仅注册有实体文件的 skill（autolib/nature_skills/skills/ 下）：
+        academic-search / citation / polishing / reviewer（+ shared 共享库）。
+        其余 13 个（literature-pipeline/downloader/reader/writing/figure/statistics/
+        data/ref-verifier/response/paper2ppt/patent/experiment-log 等）无实体文件，
+        不注册——保证 resolve_intent 与 PIPELINE 返回的 skill 名永远可执行。
+        """
         S = SkillInfo  # 缩写
 
-        # ── 研究阶段 (Research Phase) ──
-        research_skills = [
-            S("nature-academic-search", "2.0.0",
-              "多源文献检索: PubMed/arXiv/Crossref/Semantic Scholar/CNKI 五源并行搜索，六维打分排序",
-              "research", ["idle", "draft_done"], "文献候选列表 + 评分报告", []),
-            S("nature-literature-pipeline", "1.0.0",
-              "全自动文献发现流水线: 多源搜索→六维打分→精读→格式化交付→归档",
-              "research", ["idle", "draft_done"], "结构化文献报告 + 归档", ["G1"]),
-            S("nature-downloader", "1.0.0",
-              "论文下载: 配置学校/图书馆访问权限，复用 Chrome 机构会话，下载合法 OA/授权 PDF",
-              "research", ["idle"], "已下载的论文 PDF", []),
-            S("nature-reader", "2.0.0",
-              "论文精读: 中英对照 Markdown 阅读器，图表/表格感知，来源锚定，支持 PDF/DOI/arXiv/HTML",
-              "research", ["idle"], "结构化 Markdown 阅读笔记", []),
-        ]
-
-        # ── 写作阶段 (Draft Phase) ──
-        draft_skills = [
-            S("nature-writing", "1.0.0",
-              "Nature 风格论文写作: 从作者提供的 claim/result/figure/notes/中文草稿 起草各章节",
-              "draft", ["draft_done"], "论文章节 .tex 文件", ["G3", "G4"]),
-            S("nature-proposal-writer", "1.0.0",
-              "研究提案写作: 撰写结构化研究计划书（背景/目标/方法/预期成果/时间表）",
-              "draft", ["idle"], "结构化研究提案", ["G3"]),
-        ]
-
-        # ── 润色阶段 (Polish Phase) ──
-        polish_skills = [
-            S("nature-polishing", "6.1.0",
-              "Nature 风格学术润色: 12 步 checklist（断句→章节识别→沙漏结构→时态审计→"
-              "句子修改→词汇升级→模板检查→引用审查→期刊风格→过度声称→校对→纯文本输出），"
-              "支持 LaTeX 排版修复",
-              "polish", ["draft_done", "polish_done"],
-              "润色后文本 + 步骤报告 + 排版修复", ["G1", "G2", "G3", "G4", "G5"]),
-            S("nature-citation", "2.0.0",
-              "引用检索与添加: 将长文本切分为可引用段落，仅在 Nature Portfolio/AAAS Science/"
-              "Cell Press 旗舰及子刊中检索，输出参考管理器就绪格式",
-              "polish", ["draft_done", "polish_done"],
-              "带引用的文本 + BibTeX/EndNote/RIS 导出", ["G1"]),
-            S("nature-figure", "2.0.0",
-              "Nature 级科研绘图: Python/R 图表制作/审核/修改，AI 生成示意图，"
-              "配色可访问性检查，多面板排版",
-              "polish", ["draft_done", "polish_done"],
-              "审核报告 + 修改后的图表文件", ["G2", "G5"]),
-            S("nature-statistics", "1.0.0",
-              "统计报告审计: p 值/置信区间/样本量/重复次数/多重比较校正的 Nature 级审核",
-              "polish", ["polish_done", "check_done"],
-              "统计报告审核意见 + 修改建议", ["G2", "G3"]),
-            S("nature-data", "2.0.0",
-              "数据声明: 准备/审核/修改 Nature 级 Data Availability Statement，"
-              "FAIR 元数据清单，数据仓库推荐",
-              "polish", ["polish_done", "check_done"],
-              "Data Availability Statement + FAIR 清单", ["G2", "G6"]),
-        ]
-
-        # ── 审核阶段 (Review Phase) ──
-        review_skills = [
-            S("nature-ref-verifier", "1.0.0",
-              "参考文献交叉验证: 多源核验作者/标题/年份/卷/页码，标记冲突，输出结构化报告",
-              "review", ["polish_done", "check_done"],
-              "引用验证报告 + 冲突标记", ["G1"]),
-            S("nature-reviewer", "1.0.0",
-              "Nature 级审稿模拟: 从审稿人视角评估论文，生成审稿报告/同行评议式批判",
-              "review", ["polish_done", "check_done"],
-              "模拟审稿报告", ["G3", "G4"]),
-            S("nature-response", "1.0.0",
-              "修改回复: 起草/审核/修改 Nature 级逐点回复信、反驳信、修改封面信",
-              "review", ["check_done"],
-              "逐点回复信 + 修改说明", ["G3"]),
-        ]
-
-        # ── 产出阶段 (Output Phase) ──
-        output_skills = [
-            S("nature-paper2ppt", "1.0.0",
-              "论文转 PPT: 从论文生成 Nature 风格中文 PPT，适用于组会/答辩/学术报告",
-              "output", ["check_done"],
-              "PPTX 演示文稿", []),
-            S("nature-paper-to-patent", "1.0.0",
-              "论文转专利: 将论文/技术报告转化为有据可查的中国发明专利草案，"
-              "含权利要求对齐的流程图和方法图",
-              "output", ["check_done"],
-              "中国发明专利草案 + 流程图", ["G6"]),
-        ]
-
-        # ── 支持工具 (Support) ──
-        support_skills = [
-            S("nature-experiment-log", "1.0.0",
-              "实验日志标准化: 接收原始材料（图片/语音/文字），输出 YAML frontmatter 标准日志，"
-              "适用于 Obsidian 知识库",
-              "support", ["idle"],
-              "带 YAML frontmatter 的标准化实验日志", []),
-        ]
-
-        for s in (research_skills + draft_skills + polish_skills +
-                  review_skills + output_skills + support_skills):
-            self._skills[s.name] = s
+        self._skills = {
+            s.name: s
+            for s in [
+                S("nature-academic-search", "2.0.0",
+                  "多源文献检索: PubMed/arXiv/Crossref/Semantic Scholar/CNKI 五源并行搜索，六维打分排序",
+                  "research", ["idle", "draft_done"], "文献候选列表 + 评分报告", []),
+                S("nature-polishing", "6.1.0",
+                  "Nature 风格学术润色: 12 步 checklist（断句→章节识别→沙漏结构→时态审计→"
+                  "句子修改→词汇升级→模板检查→引用审查→期刊风格→过度声称→校对→纯文本输出），"
+                  "支持 LaTeX 排版修复",
+                  "polish", ["draft_done", "polish_done"],
+                  "润色后文本 + 步骤报告 + 排版修复", ["G1", "G2", "G3", "G4", "G5"]),
+                S("nature-citation", "2.0.0",
+                  "引用检索与添加: 将长文本切分为可引用段落，仅在 Nature Portfolio/AAAS Science/"
+                  "Cell Press 旗舰及子刊中检索，输出参考管理器就绪格式",
+                  "polish", ["draft_done", "polish_done"],
+                  "带引用的文本 + BibTeX/EndNote/RIS 导出", ["G1"]),
+                S("nature-reviewer", "1.0.0",
+                  "Nature 级审稿模拟: 从审稿人视角评估论文，生成审稿报告/同行评议式批判",
+                  "review", ["polish_done", "check_done"],
+                  "模拟审稿报告", ["G3", "G4"]),
+            ]
+        }
 
     # ── 公开接口 ──
 
@@ -215,50 +150,17 @@ class SkillRegistry:
             (["全文润色", "润色", "语言", "表达", "时态", "语法", "句子", "polish",
               "language", "grammar", "tense", "wording", "fluency", "改写"],
              ["nature-polishing"]),
-            (["写", "草稿", "起草", "撰写", "初稿", "章节", "write", "draft",
-              "section", "段落"],
-             ["nature-writing"]),
             (["引用", "文献", "参考", "citation", "reference", "bib",
-              "bibliography", "引文", "加引用", "补引用", "找引用"],
+              "bibliography", "引文", "加引用", "补引用", "找引用",
+              "引用验证", "参考文献检查", "ref check", "验证引用", "引用核对",
+              "ref verify"],
              ["nature-citation"]),
-            (["图", "figure", "图表", "绘图", "可视化", "colormap",
-              "plot", "chart", "图片", "示意图"],
-             ["nature-figure"]),
-            (["数据", "data", "数据可用", "FAIR", "仓库", "repository",
-              "数据集", "dataset", "数据声明"],
-             ["nature-data"]),
-            (["统计", "统计报告", "p值", "p value", "置信区间", "样本量",
-              "显著性", "statistics", "statistical"],
-             ["nature-statistics"]),
             (["检索", "搜索", "查找文献", "文献检索", "search", "literature",
               "semantic scholar", "pubmed", "arxiv", "cnki"],
              ["nature-academic-search"]),
-            (["下载论文", "下载pdf", "下载全文", "获取全文", "download paper", "download pdf", "paywall"],
-             ["nature-downloader"]),
-            (["阅读", "精读", "翻译", "read", "translate", "解读", "读书笔记"],
-             ["nature-reader"]),
-            (["引用验证", "参考文献检查", "ref check", "验证引用", "引用核对",
-              "ref verify"],
-             ["nature-ref-verifier"]),
             (["审稿", "审稿人", "review", "评审", "审阅"],
              ["nature-reviewer"]),
-            (["回复", "修改回复", "response", "rebuttal", "审稿意见",
-              "逐点回复", "response letter"],
-             ["nature-response"]),
-            (["ppt", "幻灯片", "演示", "presentation", "组会", "答辩",
-              "slides", "报告ppt"],
-             ["nature-paper2ppt"]),
-            (["专利", "patent", "发明专利", "专利草案"],
-             ["nature-paper-to-patent"]),
-            (["提案", "proposal", "研究计划", "开题", "研究方案", "课题"],
-             ["nature-proposal-writer"]),
-            (["实验记录", "实验日志", "experiment log", "实验报告", "lab notebook"],
-             ["nature-experiment-log"]),
-            (["文献发现", "文献流水线", "literature pipeline", "自动找文献",
-              "文献调研"],
-             ["nature-literature-pipeline"]),
         ]
-
         for keywords, skills in rules:
             if any(kw in il for kw in keywords):
                 selected.extend(skills)
@@ -610,33 +512,29 @@ class WorkflowEngine:
     PIPELINE = {
         "idle": {
             "next": "generate",
-            "description": "等待 B 组生成初稿。可调用 nature-academic-search / "
-                           "nature-literature-pipeline 进行文献调研，"
-                           "nature-reader 精读参考论文。",
+            "description": "等待 B 组生成初稿。可调用 nature-academic-search 进行文献调研。",
             "run_skills": ["nature-academic-search"],  # 默认推荐
             "run_gates": False,
         },
         "draft_done": {
             "next": "polish",
             "description": "初稿完成 → 调用 nature-polishing (12 步 checklist 润色) "
-                           "+ nature-citation (引用补充) "
-                           "+ nature-figure (图表审核)",
-            "run_skills": ["nature-polishing", "nature-citation", "nature-figure"],
+                           "+ nature-citation (引用补充)",
+            "run_skills": ["nature-polishing", "nature-citation"],
             "run_gates": False,  # nature-polishing 内部已有质量检查
         },
         "polish_done": {
             "next": "check",
             "retry_next": "polish",   # Gate 未通过 → 回润色修复
             "description": "润色完成 → 运行 6 道 Gate 质量门禁 "
-                           "+ 可选 nature-ref-verifier / nature-reviewer / nature-statistics / nature-data",
-            "run_skills": ["nature-ref-verifier", "nature-statistics", "nature-data"],
+                           "+ 可选 nature-reviewer / nature-citation",
+            "run_skills": ["nature-reviewer", "nature-citation"],
             "run_gates": True,
         },
         "check_done": {
             "next": "compile",
             "retry_next": "check",    # Gate 未通过 → 回质量检查修复
-            "description": "全部 Gate 通过 → 最终编译。"
-                           "可选 nature-paper2ppt / nature-paper-to-patent 生成衍生输出。",
+            "description": "全部 Gate 通过 → 最终编译。",
             "run_skills": [],
             "run_gates": True,  # 最终验证
         },

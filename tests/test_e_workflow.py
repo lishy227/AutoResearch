@@ -194,13 +194,12 @@ def test_intent_resolves_skills_when_passing(tmp_path):
 
     assert r["gate_blocked"] is False
     assert r["next"] == "compile"
-    assert "nature-ref-verifier" in r["skills_to_invoke"]["skills"]
+    assert "nature-citation" in r["skills_to_invoke"]["skills"]
 
 
 # ═══════════════════════════════════════════════════════════════
 # 4. run() 入口：request.json → result.json 全链路
 # ═══════════════════════════════════════════════════════════════
-
 def test_run_entry_writes_result_json(tmp_path):
     paper = build_paper(tmp_path, with_bib=False, with_cite=False)
     e_dir = paper / "E"
@@ -228,3 +227,33 @@ def test_run_entry_writes_result_json(tmp_path):
     assert saved["gate_blocked"] is True
     assert saved["blocked_gates"] == ["G1"]
     assert saved["gates"][0]["gate_id"] == "G1"
+# ═══════════════════════════════════════════════════════════════
+# 5. SkillRegistry 裁剪：只注册 4 个内嵌实体
+# ═══════════════════════════════════════════════════════════════
+
+from modules.e_workflow import _skill_registry
+
+ENTITIES = {"nature-academic-search", "nature-citation", "nature-polishing", "nature-reviewer"}
+
+
+def test_registry_only_has_entities():
+    names = {s.name for s in _skill_registry.list_all()}
+    assert names == ENTITIES
+
+
+def test_resolve_intent_never_returns_phantom():
+    """任何意图解析结果都必须是注册实体。"""
+    for intent in ["统计", "专利", "阅读", "绘图", "数据声明", "下载论文", "实验记录"]:
+        resolved = _skill_registry.resolve_intent(intent)
+        assert all(r in ENTITIES for r in resolved), f"{intent} → {resolved}"
+
+
+def test_resolve_intent_citation_verification_maps_to_citation():
+    """引用验证意图并入 nature-citation（原 ref-verifier 无实体）。"""
+    assert "nature-citation" in _skill_registry.resolve_intent("引用验证")
+
+
+def test_pipeline_run_skills_all_entities():
+    for cp in ["idle", "draft_done", "polish_done", "check_done"]:
+        for skill in WorkflowEngine.PIPELINE[cp]["run_skills"]:
+            assert skill in ENTITIES, f"{cp} 引用无实体 skill: {skill}"
