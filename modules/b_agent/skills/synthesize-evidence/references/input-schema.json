@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["research_brief", "sources"],
+  "properties": {
+    "research_brief": {"type": "object", "required": ["research_question"]},
+    "sources": {"type": "array", "items": {"type": "object", "required": ["source_id", "verification_status"]}},
+    "language": {"type": "string"}
+  },
+  "additionalProperties": false
+}

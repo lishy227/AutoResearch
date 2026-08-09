@@ -7,11 +7,15 @@ AutoResearch 后端入口
 import logging
 from pathlib import Path
 
+from dotenv import load_dotenv
 from fastapi import FastAPI
+
+
+load_dotenv()
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import HTMLResponse
 
-from server.routes import papers, compile, edit, projects, formula, request, tasks, git
+from server.routes import papers, compile, edit, projects, formula, request, tasks, git, b_agent
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger("autoresearch")
@@ -35,6 +39,7 @@ app.include_router(formula.router, prefix="/api/formula", tags=["公式识别"])
 app.include_router(request.router, prefix="/api/request", tags=["请求面板"])
 app.include_router(tasks.router, prefix="/api/tasks", tags=["任务执行（SSE流式）"])
 app.include_router(git.router, prefix="/api/git", tags=["Git 版本管理"])
+app.include_router(b_agent.router, prefix="/api/b", tags=["B Agent"])
 
 
 @app.on_event("startup")

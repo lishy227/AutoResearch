@@ -1,0 +1,11 @@
+{
+  "_meta": {
+    "task": "workflow",
+    "project": "test-paper",
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\test-paper",
+    "created_at": "2026-08-09T08:45:17Z"
+  },
+  "checkpoint": "draft_done",
+  "trigger": "manual",
+  "intent": ""
+}

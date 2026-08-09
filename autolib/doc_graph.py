@@ -21,6 +21,22 @@ latex_parser 拆开结构，doc_graph 连起关系：
     graph.locate("sections/method.tex", 45)  # → Section | None
     graph.outline()                        # → [OutlineNode, ...]
     graph.expand_context(section)          # → ExpandedContext
+
+    # 写入操作
+    graph.update_section("sec:intro", "新段落内容")   # 改
+    graph.create_section("新增节", "新内容")          # 增
+    graph.delete_section("sec:old")                   # 删
+    graph.sync_project()                              # 重建 input 列表
+
+# AI 接入指引（doc_graph 是 AI 操作 LaTeX 文件组的唯一接口）:
+#   1. 先调 outline() 看论文骨架 → 拿到各节的 section_id
+#   2. 调 expand_context(section) 或 context_svc.build_context() 获取上下文
+#   3. 修改内容：
+#      - update_section(id, new_content)  — 改一个节的内容
+#      - create_section(title, content)   — 新建一个节
+#      - delete_section(id)               — 删除一个节
+#   4. 所有修改完成后调 sync_project() 收尾（重建 input 列表 + 清理孤儿文件 + 重建索引）
+#   5. 修改自动写回对应 .tex 文件，不需要手动操作文件系统
 """
 
 from __future__ import annotations
@@ -30,7 +46,9 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Optional
 
-from .latex_parser import PaperAST, Section
+from .latex_parser import PaperAST, Section, LatexParser
+from .utils import find_main_tex
+from .project_sync import sync_main_tex
 
 
 # ── 数据结构 ──────────────────────────────────────────────
@@ -109,6 +127,7 @@ class DocGraph:
         bib_paths: list[str] | None = None,
     ):
         self.paper = paper
+        self._bib_paths = bib_paths  # 存下来供 _rebuild 重建用
 
         # ── cite key → BibEntry ──
         self._bib: dict[str, BibEntry] = {}
@@ -251,7 +270,6 @@ class DocGraph:
                     first_sentence=self._extract_first_sentence(bib.abstract),
                 ))
             else:
-                # 没有 bib 数据，也给出占位——AI 知道有这篇引用
                 ctx.cite_summaries.append(CiteSummary(
                     key=key,
                     title="",
@@ -348,22 +366,140 @@ class DocGraph:
         for entries in self._line_index.values():
             entries.sort(key=lambda x: x[0])
 
-    @staticmethod
     def _binary_locate(
-        entries: list[tuple[int, int, Section]], line: int
+        self, entries: list[tuple[int, int, Section]], line_number: int
     ) -> Section | None:
-        """二分查找行号所在的 Section。"""
+        """二分查找行号所在的 Section（entries 按 line_start 升序）。"""
         lo, hi = 0, len(entries) - 1
         while lo <= hi:
             mid = (lo + hi) // 2
             start, end, sec = entries[mid]
-            if start <= line <= end:
-                return sec
-            if line < start:
+            if line_number < start:
                 hi = mid - 1
-            else:
+            elif line_number > end:
                 lo = mid + 1
+            else:
+                return sec
         return None
+
+    # ════════════════════════════════════════════════════════
+    # 写入操作 — CRUD 的 CUD 部分
+    # ════════════════════════════════════════════════════════
+
+    def _rebuild(self) -> None:
+        """写入后重新解析论文，重建所有索引。"""
+        main_path = Path(self.paper.main_file)
+        if not main_path.exists():
+            return
+        parser = LatexParser(str(main_path.parent))
+        self.paper = parser.parse_project(main_path)
+        self._bib = {}
+        if self._bib_paths:
+            for bp in self._bib_paths:
+                self._load_bib(bp)
+        self._backlinks = {}
+        self._build_ref_index()
+        self._prev = {}
+        self._next = {}
+        self._parent = {}
+        self._siblings = {}
+        self._build_sibling_index()
+        self._line_index = {}
+        self._build_line_index()
+
+    def _write_section_file(self, section_id: str, new_content: str) -> dict:
+        """内部：写文件，不触发 _rebuild。批量场景用完后调 sync_project()。"""
+        sec = self._resolve(section_id)
+        if not sec:
+            return {"status": "error", "message": f"Section not found: {section_id}"}
+        file_path = Path(sec.file)
+        if not file_path.exists():
+            return {"status": "error", "message": f"File not found: {file_path}"}
+        content = file_path.read_text(encoding="utf-8", errors="replace")
+        lines = content.split("\n")
+        start = max(0, sec.line_start - 1)
+        end = min(len(lines), sec.line_end)
+        heading_line = ""
+        for i in range(start, min(start + 3, len(lines))):
+            if "\\section" in lines[i] or "\\subsection" in lines[i] or "\\subsubsection" in lines[i]:
+                heading_line = lines[i]
+                break
+        new_lines = [heading_line] if heading_line else []
+        new_lines.extend(new_content.split("\n"))
+        new_file = "\n".join(
+            lines[:start]
+            + [l for i, l in enumerate(new_lines) if l or i != len(new_lines) - 1]
+            + lines[end:]
+        )
+        file_path.write_text(new_file, encoding="utf-8")
+        return {"status": "ok", "section_id": section_id, "file": str(file_path)}
+
+    def update_section(self, section_id: str, new_content: str) -> dict:
+        """更新指定 Section 内容，写回原文件。写后自动 _rebuild 重建索引。"""
+        result = self._write_section_file(section_id, new_content)
+        if result.get("status") == "ok":
+            self._rebuild()
+        return result
+
+    def create_section(
+        self, title: str, content: str = "",
+        after_section_id: str | None = None,
+    ) -> dict:
+        """创建新 Section，写入 sections/*.tex，自动更新 main.tex。写后重建索引。"""
+        proj_dir = Path(self.paper.main_file).parent
+        sections_dir = proj_dir / "sections"
+        sections_dir.mkdir(exist_ok=True)
+        slug = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fff-]", "-", title.strip())
+        slug = re.sub(r"-{2,}", "-", slug).strip("-").lower()[:40] or "untitled"
+        file_path = sections_dir / f"{slug}.tex"
+        if file_path.exists():
+            idx = 1
+            while (sections_dir / f"{slug}-{idx}.tex").exists():
+                idx += 1
+            file_path = sections_dir / f"{slug}-{idx}.tex"
+        heading = "\\subsection" if after_section_id and self._resolve(after_section_id) and self._resolve(after_section_id).depth >= 1 else "\\section"
+        tex = f"{heading}{{{title}}}\n{content}\n".strip()
+        file_path.write_text(tex, encoding="utf-8")
+        keep = set()
+        if sections_dir.exists():
+            for f in sections_dir.iterdir():
+                if f.suffix == ".tex":
+                    keep.add(f.stem)
+        sync_main_tex(proj_dir, keep_stems=keep)
+        self._rebuild()
+        return {"status": "ok", "section_id": slug, "file": str(file_path)}
+
+    def delete_section(self, section_id: str) -> dict:
+        """删除 Section，删对应文件，更新 main.tex。写后重建索引。"""
+        sec = self._resolve(section_id)
+        if not sec:
+            return {"status": "error", "message": f"Section not found: {section_id}"}
+        file_path = Path(sec.file)
+        deleted = str(file_path)
+        if file_path.exists():
+            file_path.unlink()
+        proj_dir = Path(self.paper.main_file).parent
+        sections_dir = proj_dir / "sections"
+        keep = set()
+        if sections_dir.exists():
+            for f in sections_dir.iterdir():
+                if f.suffix == ".tex":
+                    keep.add(f.stem)
+        sync_main_tex(proj_dir, keep_stems=keep)
+        self._rebuild()
+        return {"status": "ok", "section_id": section_id, "deleted_file": deleted}
+
+    def sync_project(self, keep_stems: set[str] | None = None) -> dict:
+        """重建 main.tex 的 \\input 列表 + 清理孤儿文件。
+
+        这是最终一致性检验的入口：确保 main.tex \\input 列表 ≡ sections/ 实际文件。
+        删除 sections/ 中无引用且不在 keep_stems 的孤儿 .tex 文件。
+        """
+        proj_dir = Path(self.paper.main_file).parent
+        result = sync_main_tex(proj_dir, keep_stems=keep_stems)
+        if result.get("status") == "ok":
+            self._rebuild()
+        return result
 
     # ── 工具 ──────────────────────────────────────────────
 
@@ -465,7 +601,7 @@ class DocGraph:
 
     @staticmethod
     def _parse_fields(body: str) -> dict[str, str]:
-        """解析 key = {val} / \"val\" / bare_val。"""
+        """解析 key = {val} / "val" / bare_val。"""
         fields: dict[str, str] = {}
         pattern = re.compile(
             r'(\w+)\s*=\s*'
@@ -484,7 +620,7 @@ class DocGraph:
 
     @staticmethod
     def _parse_authors(raw: str) -> list[str]:
-        """\"Zhang, Wei and Li, Ming\" → [\"Zhang, Wei\", \"Li, Ming\"]"""
+        """"Zhang, Wei and Li, Ming" → ["Zhang, Wei", "Li, Ming"]"""
         if not raw.strip():
             return []
         return [p.strip() for p in re.split(r'\s+and\s+', raw, flags=re.IGNORECASE) if p.strip()]

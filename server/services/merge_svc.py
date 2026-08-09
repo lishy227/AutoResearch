@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Optional
 
 from autolib.latex_parser import LatexParser
+from autolib.doc_graph import DocGraph
 from autolib.utils import find_main_tex
 from autolib.project_sync import sync_main_tex
 
@@ -319,93 +320,65 @@ def _match_and_write(
     old_sections: list,
     new_sections: list,
 ) -> list[str]:
-    """匹配新旧 Section 树，写回文件，删除被替换的旧文件。
+    """匹配新旧 Section 树，批量写回文件，最后一次性重建索引 + 清理孤儿。"""
+    parser = LatexParser(str(proj_dir))
+    paper = parser.parse_project(main_tex)
+    bib_path = str(proj_dir / "refs.bib")
+    graph = DocGraph(paper, [bib_path] if Path(bib_path).exists() else None)
 
-    最后调 sync_main_tex 重建 main.tex 的 \\input 列表 + 清理孤儿。
-    """
     old_by_title: dict[str, any] = {}
     for sec in old_sections:
         old_by_title[sec.title.lower().strip()] = sec
 
     updated = []
     keep_stems: set[str] = set()
-    sections_dir = proj_dir / "sections"
-    sections_dir.mkdir(parents=True, exist_ok=True)
 
     for new_sec in new_sections:
         title_key = new_sec.title.lower().strip()
         old_sec = old_by_title.get(title_key)
 
         if old_sec:
-            # 匹配到旧节 → 原地位更新
-            file_path = _resolve_section_file(old_sec, proj_dir)
-            if file_path and file_path.exists():
-                _update_section_in_file(file_path, old_sec, new_sec)
-                rel = _relative_to(file_path, proj_dir)
+            # 匹配到旧节 → 用 _write_section_file（不触发 _rebuild）
+            result = graph._write_section_file(old_sec.id, new_sec.content)
+            if result.get("status") == "ok":
+                rel = str(Path(result["file"]).relative_to(proj_dir)).replace("\\", "/")
+                updated.append(rel)
+                keep_stems.add(Path(result["file"]).stem)
             else:
-                rel = f"sections/{_title_to_slug(old_sec.title)}.tex"
-                file_path = proj_dir / rel
-                file_path.parent.mkdir(parents=True, exist_ok=True)
-                file_path.write_text(
-                    f"\\section{{{new_sec.title}}}\n{new_sec.content}\n",
-                    encoding="utf-8",
-                )
-            updated.append(rel)
-            keep_stems.add(Path(rel).stem)
+                updated.append(f"[error] {title_key}: {result.get('message')}")
         else:
             # 新 Section → 创建文件
-            slug = _title_to_slug(new_sec.title)
-            new_file = sections_dir / f"{slug}.tex"
-            new_file.write_text(
+            file_path = proj_dir / "sections" / (_slugify(new_sec.title) + ".tex")
+            file_path.parent.mkdir(parents=True, exist_ok=True)
+            file_path.write_text(
                 f"\\section{{{new_sec.title}}}\n{new_sec.content}\n",
                 encoding="utf-8",
             )
-            rel = _relative_to(new_file, proj_dir)
-            updated.append(rel)
-            keep_stems.add(slug)
+            updated.append(str(file_path.relative_to(proj_dir)).replace("\\", "/"))
+            keep_stems.add(file_path.stem)
 
     # ── 删除未被匹配的旧 Section 文件 ──
     new_titles = {s.title.lower().strip() for s in new_sections}
     for sec in old_sections:
         if sec.title.lower().strip() not in new_titles:
-            old_file = _resolve_section_file(sec, proj_dir)
-            if old_file and old_file.exists():
-                old_file.unlink()
-                updated.append(f"[removed] {Path(sec.file).name} -> {sec.title}")
+            fp = Path(sec.file)
+            if fp.exists():
+                fp.unlink()
+                updated.append(f"[removed] {fp.name}")
 
-    # ── 统一重建 main.tex + 清理孤儿 ──
-    sync_result = sync_main_tex(proj_dir, keep_stems=keep_stems)
+    # ── 一次性最终同步：重建 main.tex + 清理孤儿 + 重建索引 ──
+    sync_result = graph.sync_project(keep_stems=keep_stems)
     updated.insert(0, main_tex.name)
-
-    # 合并 deleted 信息
     for name in sync_result.get("deleted", []):
         updated.append(f"[removed] {name}")
 
     return list(dict.fromkeys(updated))
 
 
-def _update_section_in_file(file_path: Path, old_sec, new_sec) -> None:
-    """在文件中原地更新某个 Section 的内容。"""
-    if not file_path.exists():
-        return
+def _slugify(title: str) -> str:
+    s = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fff-]", "-", title.strip())
+    return re.sub(r"-{2,}", "-", s).strip("-").lower()[:40] or "untitled"
 
-    content = file_path.read_text(encoding="utf-8", errors="replace")
-    lines = content.split("\n")
-
-    start = max(0, old_sec.line_start - 1)
-    end = min(len(lines), old_sec.line_end)
-
-    new_content = new_sec.content
-    # 如果旧节有 \section{...} 命令，保留它
-    section_cmd = ""
-    for i in range(start, min(start + 3, len(lines))):
-        if "\\section" in lines[i] or "\\subsection" in lines[i]:
-            section_cmd = lines[i] + "\n"
-            break
-
-    new_lines = section_cmd.split("\n") + new_content.split("\n")
-    lines = lines[:start] + [l for i, l in enumerate(new_lines) if l or i != len(new_lines) - 1] + lines[end:]
-    file_path.write_text("\n".join(lines), encoding="utf-8")
 
 
 # ═══════════════════════════════════════════════════════════
@@ -432,21 +405,6 @@ def _flatten_sections(sections: list, out: list) -> None:
         _flatten_sections(sec.children, out)
 
 
-def _title_to_slug(title: str) -> str:
-    """标题 → 文件名 slug。"""
-    slug = re.sub(r"[^a-zA-Z0-9\u4e00-\u9fff-]", "-", title.strip())
-    slug = re.sub(r"-{2,}", "-", slug).strip("-")
-    return slug[:40] if slug else "untitled"
-
-
-def _relative_to(path: Path, base: Path) -> str:
-    """绝对路径 → 项目根相对路径。"""
-    try:
-        return str(path.resolve().relative_to(base.resolve())).replace("\\", "/")
-    except ValueError:
-        return path.name
-
-
 def _is_main_segment(proj_dir: Path, file_name: str) -> bool:
     """判断 segment 是否属于主文件。"""
     if file_name in ("main.tex", "paper.tex"):
@@ -458,15 +416,3 @@ def _is_main_segment(proj_dir: Path, file_name: str) -> bool:
         except Exception:
             pass
     return False
-
-
-def _resolve_section_file(section, proj_dir: Path) -> Optional[Path]:
-    """根据 Section.file 解析为绝对路径。"""
-    if not section.file:
-        return None
-    path = Path(section.file)
-    if path.is_absolute():
-        return path
-    # 相对于 proj_dir 解析
-    candidate = proj_dir / path.name
-    return candidate if candidate.exists() else None

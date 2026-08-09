@@ -1,0 +1,4 @@
+interface:
+  display_name: "Synthesize Evidence"
+  short_description: "Build traceable claims, conflicts, and gaps"
+  default_prompt: "Use $synthesize-evidence to organize verified sources into atomic traceable claims, contradictory evidence, hypotheses, and explicit material gaps."

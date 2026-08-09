@@ -1,0 +1,18 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+  "required": ["research_brief", "claims", "paper_type", "target_words", "word_budget_min", "word_budget_max", "word_budget_min_ratio", "word_budget_max_ratio", "available_experiment_ids"],
+  "properties": {
+    "research_brief": {"type": "object", "required": ["research_question"]},
+    "claims": {"type": "array", "items": {"type": "object", "required": ["claim_id", "status"]}},
+    "paper_type": {"enum": ["conceptual", "review", "empirical"]},
+    "target_words": {"type": "integer", "minimum": 500, "description": "Preferred total; aim as close to this value as practical."},
+    "word_budget_min": {"type": "integer", "minimum": 250, "description": "Inclusive hard minimum for sum(sections[].target_words)."},
+    "word_budget_max": {"type": "integer", "minimum": 500, "description": "Inclusive hard maximum for sum(sections[].target_words)."},
+    "word_budget_min_ratio": {"type": "number", "minimum": 0.5, "maximum": 1.0},
+    "word_budget_max_ratio": {"type": "number", "minimum": 1.0, "maximum": 1.5},
+    "target_venue": {"type": ["string", "null"]},
+    "available_experiment_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "provided_outline": {"type": "string"},
+    "language": {"type": "string"}
+  }, "additionalProperties": false
+}

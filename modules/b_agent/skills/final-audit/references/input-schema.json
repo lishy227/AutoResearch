@@ -1,0 +1,27 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["paper", "revision_roadmap", "rereview_report", "latex_compile_success", "latex_compile_report"],
+  "properties": {
+    "paper": {"type": "object"},
+    "revision_roadmap": {"type": "object", "required": ["items"]},
+    "rereview_report": {"type": "object"},
+    "revision_round": {"type": "object", "properties": {"current": {"type": "integer"}, "max": {"type": "integer"}}},
+    "current_date": {"type": "string", "format": "date"},
+    "current_year": {"type": "integer", "minimum": 1900},
+    "latex_compile_success": {"type": "boolean"},
+    "latex_compile_report": {
+      "type": "object",
+      "required": ["status", "error_kind", "log", "pdf_path"],
+      "properties": {
+        "status": {"enum": ["ok", "error"]},
+        "error_kind": {"enum": [null, "toolchain_unavailable", "document_error", "compiler_error", "unknown"]},
+        "log": {"type": "string"},
+        "pdf_path": {"type": ["string", "null"]}
+      },
+      "additionalProperties": false
+    },
+    "language": {"type": "string"}
+  },
+  "additionalProperties": false
+}

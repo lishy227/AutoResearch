@@ -32,6 +32,10 @@ Thumbs.db
 # Test repositories
 tasks/test-git-proj/
 
+# B 组运行产物（可再生成，不提交）
+tasks/*/B/runs/
+tasks/*/B/retrieval_cache/
+
 # Temp files
 *.tmp
 ~$*

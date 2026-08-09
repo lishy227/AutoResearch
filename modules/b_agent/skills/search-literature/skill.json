@@ -1,0 +1,14 @@
+{
+  "id": "search-literature",
+  "version": "1.0.0",
+  "description": "根据研究简报检索学术来源候选并记录可复现检索日志",
+  "stage": "EVIDENCE_COLLECTION",
+  "agent_role": "bibliography_researcher",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["web_search", "artifact_read", "artifact_write"],
+  "dependencies": ["clarify-research-question"],
+  "validators": ["search-results-integrity"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "literature_search"
+}

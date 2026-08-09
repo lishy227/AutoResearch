@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Paper Revision"
+  short_description: "Merge reviews into a testable revision roadmap"
+  default_prompt: "Use $plan-revision to deduplicate specialist findings without losing provenance and create a severity- and dependency-ordered revision roadmap."

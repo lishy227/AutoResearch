@@ -1,0 +1,9 @@
+{
+  "id": "plan-paper", "version": "1.0.0",
+  "description": "根据研究简报和证据图生成可追踪的论文与章节规划",
+  "stage": "PAPER_PLANNING", "agent_role": "paper_architect",
+  "input_contract": "references/input-schema.json", "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write"],
+  "dependencies": ["synthesize-evidence"], "validators": ["paper-plan-integrity"],
+  "retry_policy": {"max_attempts": 2}, "artifact_name": "paper_plan"
+}

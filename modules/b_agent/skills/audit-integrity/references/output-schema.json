@@ -1,0 +1,9 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+  "required": ["verdict", "checks", "summary"],
+  "properties": {
+    "verdict": {"enum": ["pass", "pass_with_conditions", "fail"]},
+    "checks": {"type": "array", "items": {"type": "object", "required": ["check_id", "category", "severity", "location", "message", "required_action"], "properties": {"check_id": {"type": "string", "pattern": "^INT-[A-Z]+-[0-9]{3,}$"}, "category": {"type": "string"}, "severity": {"enum": ["info", "minor", "major", "critical"]}, "location": {"type": "string"}, "message": {"type": "string"}, "required_action": {"type": "string"}}, "additionalProperties": false}},
+    "summary": {"type": "object", "required": ["info", "minor", "major", "critical"], "properties": {"info": {"type": "integer", "minimum": 0}, "minor": {"type": "integer", "minimum": 0}, "major": {"type": "integer", "minimum": 0}, "critical": {"type": "integer", "minimum": 0}}, "additionalProperties": false}
+  }, "additionalProperties": false
+}

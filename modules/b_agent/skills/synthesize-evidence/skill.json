@@ -1,0 +1,14 @@
+{
+  "id": "synthesize-evidence",
+  "version": "1.0.0",
+  "description": "把已核验来源综合为可追踪论点、矛盾证据和研究缺口",
+  "stage": "EVIDENCE_SYNTHESIS",
+  "agent_role": "evidence_synthesizer",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write"],
+  "dependencies": ["verify-sources"],
+  "validators": ["evidence-traceability"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "evidence_synthesis"
+}

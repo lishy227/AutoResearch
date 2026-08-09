@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["topic", "paper_type", "language"],
+  "properties": {
+    "topic": {"type": "string", "minLength": 2},
+    "preliminary_question": {"type": "string"},
+    "paper_type": {"enum": ["conceptual", "review", "empirical"]},
+    "language": {"type": "string", "minLength": 2},
+    "constraints": {"type": "string"},
+    "research_domain": {"type": "string"}
+  },
+  "additionalProperties": false
+}

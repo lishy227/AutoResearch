@@ -2,14 +2,14 @@
   "_meta": {
     "task": "generate",
     "project": "test-paper",
-    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\Prism\\AutoResearch\\tasks\\test-paper",
-    "created_at": "2026-07-14T23:31:21Z"
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\test-paper",
+    "created_at": "2026-08-09T08:45:17Z"
   },
-  "topic": "AI",
-  "outline": "",
+  "topic": "Test",
+  "outline": "1. Intro\n2. Method",
   "ref_domains": [],
-  "ref_count": 15,
+  "ref_count": 10,
   "constraints": "",
   "intent": "",
-  "mode": "overwrite"
+  "mode": "append"
 }

@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["verdict", "item_checks", "new_issues"],
+  "properties": {
+    "verdict": {"enum": ["pass", "needs_revision", "blocked_by_materials"]},
+    "item_checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["item_id", "status", "evidence"],
+        "properties": {
+          "item_id": {"type": "string"},
+          "status": {"enum": ["resolved", "unresolved", "blocked_by_materials", "not_applicable"]},
+          "evidence": {"type": "string"},
+          "origin_stage": {
+            "enum": [
+              "RESEARCH_FRAMING",
+              "EVIDENCE_COLLECTION",
+              "EVIDENCE_SYNTHESIS",
+              "PAPER_PLANNING",
+              "DRAFTING",
+              "REVIEW",
+              "REVISION"
+            ]
+          },
+          "rerun_reason": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"status": {"enum": ["unresolved", "blocked_by_materials"]}}, "required": ["status"]},
+            "then": {"required": ["origin_stage", "rerun_reason"]}
+          }
+        ],
+        "additionalProperties": false
+      }
+    },
+    "new_issues": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["severity", "location", "problem"],
+        "properties": {
+          "severity": {"enum": ["minor", "major", "critical"]},
+          "location": {"type": "string"},
+          "problem": {"type": "string"},
+          "origin_stage": {
+            "enum": [
+              "RESEARCH_FRAMING",
+              "EVIDENCE_COLLECTION",
+              "EVIDENCE_SYNTHESIS",
+              "PAPER_PLANNING",
+              "DRAFTING",
+              "REVIEW",
+              "REVISION"
+            ]
+          },
+          "rerun_reason": {"type": "string"}
+        },
+        "allOf": [
+          {
+            "if": {"properties": {"severity": {"enum": ["major", "critical"]}}, "required": ["severity"]},
+            "then": {"required": ["origin_stage", "rerun_reason"]}
+          }
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}

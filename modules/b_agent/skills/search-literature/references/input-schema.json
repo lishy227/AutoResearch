@@ -1,0 +1,14 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["research_brief", "minimum_sources", "allowed_domains", "language_scope"],
+  "properties": {
+    "research_brief": {"type": "object", "required": ["research_question", "keywords"]},
+    "minimum_sources": {"type": "integer", "minimum": 1, "maximum": 200},
+    "allowed_domains": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "language_scope": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+    "year_from": {"type": ["integer", "null"], "minimum": 1800},
+    "year_to": {"type": ["integer", "null"], "minimum": 1800}
+  },
+  "additionalProperties": false
+}

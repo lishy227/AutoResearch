@@ -1,0 +1,14 @@
+{
+  "id": "clarify-research-question",
+  "version": "1.0.0",
+  "description": "将论文主题整理为可回答且范围明确的研究问题",
+  "stage": "RESEARCH_FRAMING",
+  "agent_role": "research_planner",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_write"],
+  "dependencies": [],
+  "validators": ["research-question-quality"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "research_brief"
+}

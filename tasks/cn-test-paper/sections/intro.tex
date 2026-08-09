@@ -1,0 +1,28 @@
+\section{引言}\label{sec:intro}
+
+图像分类是计算机视觉中最基础也最重要的任务之一，其目标是将输入图像分配到预定义的类别标签中。
+近年来，随着深度学习技术的快速发展，图像分类的精度在多个基准数据集上已经超越了人类水平
+\cite{krizhevsky2012imagenet,he2016deep}。
+
+传统的图像分类方法依赖于手工设计的特征提取器，例如尺度不变特征变换（SIFT）和方向梯度直方图（HOG），
+这些方法在简单场景下表现良好，但在复杂场景和大规模数据集上难以取得满意的效果。
+2012年，Krizhevsky等人\cite{krizhevsky2012imagenet}提出的AlexNet在ImageNet大规模视觉识别挑战赛
+（ILSVRC）中取得了突破性的成绩，标志着深度学习时代在计算机视觉领域的正式开启。
+
+此后，卷积神经网络（CNN）架构经历了从VGGNet\cite{simonyan2014very}、GoogLeNet到
+ResNet\cite{he2016deep}、DenseNet\cite{huang2017densely}的持续演进。
+残差连接（Residual Connection）的提出有效解决了深层网络的退化问题，
+使得训练百层以上的深度网络成为可能。
+
+近年来，视觉Transformer（ViT）\cite{dosovitskiy2020vit}的出现打破了CNN在视觉领域的
+主导地位。ViT将图像划分为固定大小的图块（Patch），使用Transformer的自注意力机制
+捕获全局依赖关系。Swin Transformer\cite{liu2021swin}进一步引入了层级式特征表示和
+移动窗口注意力机制，在多个视觉任务中刷新了SOTA（State-of-the-Art）。
+
+在医疗影像领域，深度学习技术的应用也取得了显著进展\cite{litjens2017survey,wang2021medical}。
+胸片疾病分类\cite{rajpurkar2017chexnet,wang2017chestxray}、病理图像分析等任务中，
+基于深度学习的辅助诊断系统已经展现出与专业医师相当甚至更优的表现。
+
+本文的主要贡献包括：（1）系统梳理了从CNN到ViT的图像分类方法发展脉络；
+（2）在ImageNet和ChestX-ray14两个数据集上进行了对比实验和分析；
+（3）讨论了不同方法在医疗影像场景下的适用性和部署建议。

@@ -101,6 +101,17 @@
   .loading { color: #f59e0b; }
   .error { color: #f87171; }
   .ok { color: #34d399; }
+  .checkpoint-card { background:#0d1b33; border:1px solid #f59e0b; border-radius:6px; padding:12px; white-space:normal; }
+  .checkpoint-card h4 { color:#f59e0b; margin-bottom:8px; }
+  .checkpoint-meta { color:#bcd; font-size:12px; line-height:1.7; margin-bottom:10px; }
+  .checkpoint-quality { background:#111c31; padding:8px; border-radius:4px; margin:8px 0; font-size:12px; }
+  .checkpoint-card textarea, .checkpoint-card select { width:100%; box-sizing:border-box; background:#16213e; color:#e0e0e0; border:1px solid #1a4a7a; border-radius:4px; padding:7px; margin-top:6px; }
+  .checkpoint-actions { display:flex; gap:8px; margin-top:10px; }
+  .checkpoint-actions button { flex:1; border:0; border-radius:4px; padding:8px; cursor:pointer; }
+  .checkpoint-artifact { display:block; width:100%; text-align:left; background:transparent; border:0; color:#60a5fa; padding:3px 0; cursor:pointer; font-family:inherit; }
+  .checkpoint-artifact:hover { color:#93c5fd; text-decoration:underline; }
+  .artifact-viewer { white-space:normal; }
+  .artifact-viewer pre { white-space:pre-wrap; word-break:break-word; background:#0d1b33; border:1px solid #1a4a7a; border-radius:4px; padding:10px; max-height:65vh; overflow:auto; }
   
   /* ── 公式识别模态 ── */
   #formula-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000cc; z-index: 1000; justify-content: center; align-items: center; }
@@ -183,6 +194,60 @@
   .progress-log-item { padding: 2px 0; color: #888; }
   .progress-log-item.active { color: #f59e0b; }
   .progress-log-item.done { color: #34d399; }
+
+  /* ── B-Agent Pipeline Visualizer ── */
+  #pipeline-vis { margin-bottom:16px; }
+  .pl-stage { display:inline-flex; align-items:center; gap:3px; padding:3px 8px; border-radius:4px; font-size:10px; background:#0d1b33; color:#555; border:1px solid #1a4a7a; margin:2px; transition:all .2s; }
+  .pl-stage.pending { color:#555; border-color:#1a4a7a; }
+  .pl-stage.running { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+  .pl-stage.done { background:#10b981; color:#fff; border-color:#10b981; }
+  .pl-stage.failed { background:#f87171; color:#fff; border-color:#f87171; }
+  .pl-stage.waiting { background:#f59e0b; color:#111; border-color:#f59e0b; }
+  .pl-arrow { color:#333; font-size:7px; }
+
+  /* ── Checkpoint Card ── */
+  .cp-card { background:#0d1b33; border:1px solid #f59e0b; border-radius:8px; padding:16px; }
+  .cp-card h4 { color:#f59e0b; margin:0 0 10px; font-size:14px; }
+  .cp-card .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:#bcd; margin-bottom:12px; }
+  .cp-card .s-label { font-size:11px; color:#888; text-transform:uppercase; margin-bottom:4px; }
+  .cp-card .s-box { background:#111c31; border-radius:4px; padding:8px; margin-bottom:10px; }
+  .cp-card .a-item { display:flex; justify-content:space-between; align-items:center; padding:2px 0; font-size:12px; }
+  .cp-card .a-item span { color:#bcd; }
+  .cp-card .a-item button { background:#1a4a7a; color:#a0c4ff; border:1px solid #1a4a7a; border-radius:3px; padding:2px 10px; cursor:pointer; font-size:11px; }
+  .cp-card .a-item button:hover { background:#1a5a9a; }
+  .cp-card textarea, .cp-card select { width:100%; box-sizing:border-box; background:#16213e; color:#e0e0e0; border:1px solid #1a4a7a; border-radius:4px; padding:7px; margin-top:4px; font-family:inherit; font-size:13px; }
+  .cp-card .btn-row { display:flex; gap:8px; margin-top:10px; }
+
+  /* ── Pipeline Setup Modal ── */
+  #bp-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000000cc; z-index:1003; justify-content:center; align-items:center; }
+  #bp-modal.show { display:flex; }
+  #bp-modal .modal-box { background:#16213e; border:1px solid #0f3460; border-radius:8px; width:580px; max-height:90vh; display:flex; flex-direction:column; }
+  #bp-modal .modal-header { padding:14px 16px; border-bottom:1px solid #0f3460; display:flex; justify-content:space-between; align-items:center; }
+  #bp-modal .modal-header h3 { font-size:16px; color:#3b82f6; margin:0; }
+  #bp-modal .modal-close { background:none; border:none; color:#888; font-size:20px; cursor:pointer; }
+  #bp-modal .modal-close:hover { color:#e94560; }
+  #bp-modal .modal-body { padding:16px; overflow-y:auto; flex:1; }
+  #bp-modal .modal-body .f-row { display:flex; gap:12px; margin-bottom:10px; }
+  #bp-modal .modal-body .f-grp { flex:1; }
+  #bp-modal .modal-body label { display:block; font-size:11px; color:#888; text-transform:uppercase; margin-bottom:3px; }
+  #bp-modal .modal-body input, #bp-modal .modal-body select, #bp-modal .modal-body textarea { width:100%; background:#0d1b33; border:1px solid #1a4a7a; color:#e0e0e0; padding:6px 9px; border-radius:4px; font-size:13px; font-family:inherit; box-sizing:border-box; }
+  #bp-modal .modal-body textarea { resize:vertical; min-height:40px; }
+  #bp-modal .modal-body .c-row { display:flex; gap:16px; flex-wrap:wrap; }
+  #bp-modal .modal-body .c-row label { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#bcd; text-transform:none; cursor:pointer; }
+  #bp-modal .modal-body .c-row input[type="checkbox"] { width:auto; accent-color:#3b82f6; }
+  #bp-modal .modal-footer { padding:12px 16px; border-top:1px solid #0f3460; display:flex; gap:8px; justify-content:flex-end; }
+  #bp-modal .modal-footer button { padding:8px 20px; border:none; border-radius:4px; cursor:pointer; font-size:13px; font-weight:600; }
+
+  /* ── Artifact Viewer Modal ── */
+  #bp-art-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000000cc; z-index:1004; justify-content:center; align-items:center; }
+  #bp-art-modal.show { display:flex; }
+  #bp-art-modal .modal-box { background:#16213e; border:1px solid #0f3460; border-radius:8px; width:780px; max-height:85vh; display:flex; flex-direction:column; }
+  #bp-art-modal .modal-header { padding:14px 16px; border-bottom:1px solid #0f3460; display:flex; justify-content:space-between; align-items:center; }
+  #bp-art-modal .modal-header h3 { font-size:15px; color:#60a5fa; margin:0; }
+  #bp-art-modal .modal-close { background:none; border:none; color:#888; font-size:20px; cursor:pointer; }
+  #bp-art-modal .modal-close:hover { color:#e94560; }
+  #bp-art-modal .modal-body { padding:16px; overflow-y:auto; flex:1; }
+  #bp-art-modal .modal-body pre { white-space:pre-wrap; word-break:break-word; background:#0d1b33; border:1px solid #1a4a7a; border-radius:4px; padding:12px; font-size:12px; color:#bcd; max-height:65vh; overflow:auto; margin:0; }
 </style>
 </head>
 <body>
@@ -225,7 +290,7 @@
     <span style="font-size:12px;color:#888">-</span>
     <input type="number" id="line-end" placeholder="结束行" style="width:60px;background:#0f3460;border:1px solid #1a4a7a;color:#e0e0e0;padding:4px 6px;border-radius:4px;font-size:12px;" min="1" />
     
-    <button class="btn-b" onclick="runGenerate()" title="B组: 生成初稿">🔮 B: 生成</button>
+    <button class="btn-b" onclick="runBAgentPipeline()" style="background:#6366f1" title="B-Agent: 多阶段流水线">🚀 B: 流水线</button>
     <button class="btn-c" onclick="runPolish()" title="C组: 润色选中段落">✨ C: 润色</button>
     <button class="btn-d" onclick="runCheck()" title="D组: 语言检查">🔍 D: 检查</button>
     <button class="btn-compile" onclick="runCompile()">📄 编译 PDF</button>
@@ -273,6 +338,7 @@ let state = {
   viewMode: 'file',
   mergedSegments: [],
   sseSource: null,       // current EventSource
+  bCheckpoint: null,
 };
 
 // ═══════════════════════════════════════════════════════════
@@ -370,6 +436,7 @@ async function selectProject(name) {
   await loadFileTree();
   // 刷新历史计数
   refreshHistoryCount();
+  loadBCheckpoint();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -852,6 +919,7 @@ function renderEDialog() {
   return `
     <label>当前阶段 <span style="color:#e94560">*</span></label>
     <select id="req-checkpoint">
+      <option value="idle">idle — 规划阶段（文献调研）</option>
       <option value="draft_done">draft_done — 初稿已生成</option>
       <option value="polish_done">polish_done — 润色已完成</option>
       <option value="check_done">check_done — 检查已完成</option>
@@ -995,20 +1063,144 @@ async function submitB(proj) {
   }
   
   // 2. 连接 SSE 获取进度
-  startSSE(proj, 'B', async (data) => {
-    if (data.stage === 'done') {
-      const result = data.result;
-      document.getElementById('result-content').innerHTML = 
-        `<div class="ok">✅ ${result.status}</div>\n📄 生成文件:\n${(result.files || []).map(f => '  📄 ' + f).join('\n')}`;
-      setStatus('B组完成');
-      await loadFileTree();
-      if (result.files?.length) {
-        state.activeFile = result.files[0];
-        await loadFile(state.activeFile);
-        await loadFileTree();
-      }
+  startSSE(proj, 'B', handleBTaskDone);
+}
+
+async function handleBTaskDone(data) {
+  if (data.stage !== 'done') return;
+  const result = data.result || {};
+  if (result.status === 'waiting_human_approval') {
+    renderBCheckpoint(result);
+    setStatus(`B组等待人工批准：${result.stage}`);
+    return;
+  }
+  state.bCheckpoint = null;
+  document.getElementById('result-content').innerHTML =
+    `<div class="ok">✅ ${esc(result.status || 'ok')}</div>\n📄 生成文件:\n${(result.files || []).map(f => '  📄 ' + esc(f)).join('\n')}`;
+  setStatus(`B组${result.status || '完成'}`);
+  await loadFileTree();
+  if (result.files?.length) {
+    state.activeFile = result.files[0];
+    await loadFile(state.activeFile);
+    await loadFileTree();
+  }
+}
+
+async function loadBCheckpoint() {
+  if (!state.activeProject) return;
+  try {
+    const res = await fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint`);
+    if (!res.ok) return;
+    const data = await res.json();
+    if (data.actionable && data.checkpoint) {
+      renderBCheckpoint({status:data.status, run_id:data.run_id, stage:data.stage, checkpoint:data.checkpoint});
     }
+  } catch (_) {
+    // A project without a previous B run has no checkpoint.
+  }
+}
+
+function renderBCheckpoint(result) {
+  const cp = result.checkpoint || {};
+  state.bCheckpoint = {run_id:result.run_id, stage:result.stage, checkpoint:cp};
+  const deliverables = Object.entries(cp.deliverables || {})
+    .map(([name, version]) => `<button class="checkpoint-artifact" onclick="openBArtifact('${esc(name)}', ${Number(version)})">${esc(name)} <span style="color:#666">v${esc(version)}</span></button>`)
+    .join('') || '<div style="color:#666">无版本化产物</div>';
+  if (Array.isArray(cp.quality_summary)) {
+    cp.quality_summary = cp.quality_summary.map(item => ({
+      ...item,
+      status: item.status === 'passed' ? 'pass' : item.status,
+    }));
+  }
+
+  const quality = (cp.quality_summary || [])
+    .map(item => `<div>${esc(item.skill_id)}：${esc(item.status)}，问题 ${esc(item.issues)}</div>`)
+    .join('') || '<div>阶段门禁已通过</div>';
+  const stages = ['RESEARCH_FRAMING','EVIDENCE_COLLECTION','EVIDENCE_SYNTHESIS','PAPER_PLANNING','DRAFTING','INTEGRITY_AUDIT','REVIEW','REVISION','RE_REVIEW','FINAL_AUDIT'];
+  const currentIndex = Math.max(0, stages.indexOf(result.stage));
+  const options = stages.slice(0, currentIndex + 1)
+    .map(stage => `<option value="${stage}" ${stage === result.stage ? 'selected' : ''}>${stage}</option>`)
+    .join('');
+  document.getElementById('result-content').innerHTML = `
+    <div class="checkpoint-card">
+      <h4>需要人工批准</h4>
+      <div class="checkpoint-meta">
+        <div>运行：${esc(result.run_id)}</div>
+        <div>已完成：${esc(result.stage)}</div>
+        <div>批准后进入：${esc(cp.next_stage || '')}</div>
+      </div>
+      <strong>阶段产物</strong><div class="checkpoint-quality">${deliverables}</div>
+      <strong>质量摘要</strong><div class="checkpoint-quality">${quality}</div>
+      <textarea id="b-checkpoint-feedback" rows="3" placeholder="批准备注；退回时必须填写具体修改意见"></textarea>
+      <select id="b-checkpoint-target">${options}</select>
+      <div class="checkpoint-actions">
+        <button class="btn-accept" onclick="approveBCheckpoint()">批准并继续</button>
+        <button class="btn-reject" onclick="rejectBCheckpoint()">退回修改</button>
+      </div>
+    </div>`;
+}
+
+async function openBArtifact(name, version) {
+  const cp = state.bCheckpoint;
+  if (!cp || !state.activeProject) return;
+  setStatus(`正在读取 ${name} v${version}…`);
+  const url = `${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint/artifact/${encodeURIComponent(name)}?run_id=${encodeURIComponent(cp.run_id)}&version=${encodeURIComponent(version)}`;
+  const res = await fetch(url);
+  const data = await res.json();
+  if (!res.ok) {
+    setStatus(`读取产物失败：${data.detail || res.status}`, true);
+    return;
+  }
+  document.getElementById('result-content').innerHTML = `
+    <div class="artifact-viewer">
+      <button class="btn-reject" style="padding:6px 12px;border:0;border-radius:4px;cursor:pointer;margin-bottom:8px" onclick="returnToBCheckpoint()">← 返回检查点</button>
+      <div style="color:#60a5fa;margin-bottom:8px">${esc(data.artifact_name)} v${esc(data.version)}</div>
+      <pre>${esc(JSON.stringify(data.payload, null, 2))}</pre>
+    </div>`;
+  setStatus(`正在查看 ${name} v${version}`);
+}
+
+function returnToBCheckpoint() {
+  if (!state.bCheckpoint) return;
+  renderBCheckpoint({
+    status:'waiting_human_approval',
+    run_id:state.bCheckpoint.run_id,
+    stage:state.bCheckpoint.stage,
+    checkpoint:state.bCheckpoint.checkpoint,
   });
+  setStatus(`B组等待人工批准：${state.bCheckpoint.stage}`);
+}
+
+async function approveBCheckpoint() {
+  await submitBCheckpointAction('approve');
+}
+
+async function rejectBCheckpoint() {
+  const feedback = document.getElementById('b-checkpoint-feedback')?.value?.trim() || '';
+  if (!feedback) {
+    setStatus('退回检查点必须填写修改意见', true);
+    return;
+  }
+  await submitBCheckpointAction('reject');
+}
+
+async function submitBCheckpointAction(action) {
+  const cp = state.bCheckpoint;
+  if (!cp || !state.activeProject) return;
+  const feedback = document.getElementById('b-checkpoint-feedback')?.value?.trim() || '';
+  const body = {run_id:cp.run_id, feedback};
+  if (action === 'reject') body.target_stage = document.getElementById('b-checkpoint-target')?.value || cp.stage;
+  setStatus(action === 'approve' ? '正在批准检查点…' : '正在退回检查点…');
+  const res = await fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint/${action}`, {
+    method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body),
+  });
+  const data = await res.json();
+  if (!res.ok) {
+    setStatus(`检查点操作失败：${data.detail || res.status}`, true);
+    return;
+  }
+  state.bCheckpoint = null;
+  startSSE(state.activeProject, 'B', handleBTaskDone, cp.run_id);
 }
 
 async function submitC(proj) {
@@ -1146,15 +1338,66 @@ async function submitE(proj) {
   const trigger = document.getElementById('req-trigger')?.value || 'manual';
   const intent = document.getElementById('req-intent')?.value || '';
   
-  const res = await fetch(`${API}/request/E`, {
+  await fetch(`${API}/request/E`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ project: proj, checkpoint, trigger, intent }),
   });
-  const data = await res.json();
   
-  document.getElementById('result-content').innerHTML = 
-    `<div class="ok">✅ ${data.message || 'E 组请求已写入'}</div>`;
-  setStatus('E组请求已写入');
+  // 连 SSE 收 E 的执行结果
+  startSSE(proj, 'E', renderEResult);
+}
+
+function renderEResult(d) {
+  console.log('E 组 SSE done 事件:', d);
+  const r = d && d.result;
+  if (!r) {
+    document.getElementById('result-content').innerHTML = '<div class="error">未收到 E 组结果，d=' + JSON.stringify(d).slice(0, 200) + '</div>';
+    return;
+  }
+  
+  let html = `<div style="font-size:13px;line-height:1.8">`;
+  
+  // 下一步建议
+  const nextMap = { generate:'生成初稿', polish:'润色', check:'质量检查', compile:'编译PDF' };
+  html += `<div style="margin-bottom:12px"><strong>📌 建议下一步：</strong>${nextMap[r.next] || r.next}</div>`;
+  
+  // 推荐 Skill
+  if (r.skills_to_invoke && r.skills_to_invoke.skills && r.skills_to_invoke.skills.length) {
+    html += `<div style="margin-bottom:8px"><strong>🛠 推荐工具：</strong></div>`;
+    html += '<ul style="margin:0 0 12px 16px;color:#a0c4ff">';
+    r.skills_to_invoke.skills.forEach(s => { html += `<li>${esc(s)}</li>`; });
+    html += '</ul>';
+  }
+  
+  // 工作流说明
+  if (r.notes) {
+    html += `<details style="margin-bottom:12px"><summary style="cursor:pointer;color:#888">📋 工作流说明</summary>`;
+    html += `<pre style="margin:6px 0;padding:8px;background:#0d1b33;border-radius:4px;font-size:12px;white-space:pre-wrap">${esc(r.notes)}</pre>`;
+    html += '</details>';
+  }
+  
+  // 6 道 Gate 结果
+  if (r.gates && r.gates.length) {
+    html += `<div style="margin-bottom:8px"><strong>🔍 质量门禁结果</strong></div>`;
+    r.gates.forEach(g => {
+      const color = g.status === 'pass' ? '#34d399' : g.status === 'warn' ? '#fbbf24' : '#f87171';
+      const icon = g.status === 'pass' ? '✅' : g.status === 'warn' ? '⚠️' : '❌';
+      html += `<div style="padding:8px 10px;margin-bottom:6px;background:#0d1b33;border-radius:4px;border-left:3px solid ${color}">`;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center">`;
+      html += `<span>${icon} <strong>${g.name_zh}</strong> (${g.gate_id})</span>`;
+      html += `<span style="color:${color}">${g.score}分</span></div>`;
+      if (g.issues && g.issues.length) {
+        html += '<ul style="margin:4px 0 0 16px;font-size:12px;color:#ccc">';
+        g.issues.forEach(issue => { html += `<li>${esc(issue)}</li>`; });
+        html += '</ul>';
+      }
+      html += '</div>';
+    });
+  }
+  
+  html += '</div>';
+  document.getElementById('result-content').innerHTML = html;
+  setStatus(`E组: ${r.gates ? r.gates.filter(g=>g.passed).length+'/'+r.gates.length+' Gate 通过' : '完成'}`);
 }
 
 // ── 键盘 ESC 关闭请求面板 ──
@@ -1168,13 +1411,642 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
+// ═══════════════════════════════════════════════════════════════
+// B-Agent Interactive Pipeline (connects to /api/b/* endpoints)
+// ═══════════════════════════════════════════════════════════════
+
+const BP = {
+  runId: null, project: null, es: null, active: false,
+  checkpoint: null, artifactList: [],
+  stages: ['INTAKE','RESEARCH_FRAMING','EVIDENCE_COLLECTION','EVIDENCE_SYNTHESIS','PAPER_PLANNING','DRAFTING','INTEGRITY_AUDIT','REVIEW','REVISION','RE_REVIEW','FINAL_AUDIT','HANDOFF_TO_C'],
+};
+
+function bpStatus(value) {
+  return String(value || '').toLowerCase();
+}
+
+function bpEventMessage(evt, fallback = '') {
+  const details = evt?.details || {};
+  return details.message || details.error || details.reason || fallback;
+}
+
+function bpCheckpointVersion() {
+  return BP.checkpoint?.state_version || null;
+}
+
+function runBAgentPipeline() {
+  if (!state.activeProject) { setStatus('请先选择项目', true); return; }
+  document.getElementById('bp-modal').classList.add('show');
+}
+
+function closeBPSetup() {
+  document.getElementById('bp-modal').classList.remove('show');
+}
+
+function onBPModeChange() {
+  const mode = document.getElementById('bp-entry-mode').value;
+  const topicInput = document.getElementById('bp-topic');
+  if (mode === 'from_topic') topicInput.placeholder = '如: 大语言模型在学术写作中的可靠性';
+  else if (mode === 'from_research_question') topicInput.placeholder = '如: LLM 生成的论文内容能否通过专家盲审？';
+  else if (mode === 'from_draft') topicInput.placeholder = '已有草稿，填写课题方向（可选）';
+  else topicInput.placeholder = '填写课题/方向标识';
+}
+
+async function submitBPipeline() {
+  const project = state.activeProject;
+  const topic = document.getElementById('bp-topic').value.trim();
+  const entryMode = document.getElementById('bp-entry-mode').value;
+  const paperType = document.getElementById('bp-paper-type').value;
+  const language = document.getElementById('bp-language').value;
+  const targetStage = document.getElementById('bp-target-stage').value;
+  const targetWords = parseInt(document.getElementById('bp-target-words').value) || 6000;
+  const refCount = parseInt(document.getElementById('bp-ref-count').value) || 10;
+  const allowWebSearch = document.getElementById('bp-allow-web-search').checked;
+  const autoApprove = document.getElementById('bp-auto-approve').checked;
+  const constraints = document.getElementById('bp-constraints').value.trim();
+
+  if (entryMode === 'from_topic' && !topic) {
+    setStatus('⚠ 论文主题不能为空', true); return;
+  }
+
+  closeBPSetup();
+  setStatus('⏳ 创建 B-Agent 运行…');
+  document.getElementById('result-content').innerHTML = '<div class="loading">⏳ 正在创建运行…</div>';
+
+  const request = {
+    topic: topic || '(待填写)',
+    paper_type: paperType,
+    language: language,
+    target_stage: targetStage,
+    entry_mode: entryMode,
+    allow_web_search: allowWebSearch,
+    target_words: targetWords,
+    ref_count: refCount,
+    auto_approve: autoApprove,
+    ...(constraints ? { constraints } : {}),
+  };
+
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request, start_immediately: true }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || body.error?.message || res.statusText);
+
+    BP.runId = body.run_id;
+    BP.project = project;
+    BP.active = true;
+
+    setStatus(`🚀 B-Agent 已启动: ${body.run_id.substring(0, 30)}…`);
+    showPipelineUI(body);
+    connectBPEvents(project, body.run_id);
+    loadBRuns();
+  } catch (e) {
+    setStatus(`❌ 启动失败: ${e.message}`, true);
+    document.getElementById('result-content').innerHTML = `<div class="error">❌ ${esc(e.message)}</div>`;
+  }
+}
+
+function showPipelineUI(data) {
+  const content = document.getElementById('result-content');
+  const runId = data.run_id || BP.runId;
+
+  let stagesHtml = '';
+  BP.stages.forEach(s => { stagesHtml += `<span class="pl-stage pending" data-st="${s}">${s}</span>`; });
+
+  content.innerHTML = `
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:#888;font-size:12px">流水线阶段</strong>
+        <span style="font-size:10px;color:#444;font-family:monospace">${esc(runId)}</span>
+      </div>
+      <div id="pipeline-vis">${stagesHtml}</div>
+    </div>
+    <div id="pipeline-msg" style="font-size:12px;color:#f59e0b;margin-bottom:8px">⏳ 等待开始…</div>
+    <div id="pipeline-log" style="font-size:11px;color:#888;max-height:150px;overflow-y:auto;font-family:monospace;line-height:1.6"></div>
+    <div id="pipeline-action" style="margin-top:8px"></div>`;
+}
+
+function setPLStage(stage, status) {
+  const el = document.querySelector(`.pl-stage[data-st="${stage}"]`);
+  if (!el) return;
+  el.className = `pl-stage ${status}`;
+}
+
+function plog(msg, cls) {
+  const log = document.getElementById('pipeline-log');
+  if (!log) return;
+  const color = cls === 'done' ? '#34d399' : cls === 'error' ? '#f87171' : '#888';
+  log.innerHTML += `<div style="color:${color}">${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function pmsg(html) {
+  const el = document.getElementById('pipeline-msg');
+  if (el) el.innerHTML = html;
+}
+
+// ── Event Stream ──
+
+function connectBPEvents(project, runId) {
+  if (BP.es) { BP.es.close(); BP.es = null; }
+
+  const abortBtn = document.getElementById('btn-abort');
+  const progressWrap = document.getElementById('progress-wrap');
+  if (abortBtn) abortBtn.style.display = 'none';
+  if (progressWrap) progressWrap.classList.remove('active');
+
+  const url = `${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/events?follow=true`;
+  const es = new EventSource(url);
+  BP.es = es;
+
+  es.onmessage = (e) => {
+    let evt;
+    try { evt = JSON.parse(e.data); } catch (_) { return; }
+
+    const st = evt.stage || '';
+    setPLStage(st, 'running');
+
+    switch (evt.event_type) {
+      case 'run_created': pmsg('📦 运行已创建'); break;
+
+      case 'stage_started':
+        pmsg(`▶ ${st} 进行中…`);
+        plog(`▶ ${st} 开始`);
+        break;
+
+      case 'stage_completed':
+      case 'stage_passed':
+        setPLStage(st, 'done');
+        plog(`✅ ${st} 完成`, 'done');
+        break;
+
+      case 'progress': {
+        const detail = evt.details || {};
+        if (detail.message) pmsg(`⏳ ${esc(detail.message)}`);
+        break;
+      }
+
+      case 'human_approval_requested':
+      case 'human_checkpoint_requested':
+        setPLStage(st, 'waiting');
+        pmsg(`⏸ ${st} — 等待人工批准`);
+        plog(`⏸ ${st} 等待人工批准`);
+        fetchCheckpointUI(project, runId);
+        break;
+
+      case 'checkpoint':
+        setPLStage(st, 'waiting');
+        pmsg(`⏸ ${st} — 检查点`);
+        fetchCheckpointUI(project, runId);
+        break;
+
+      case 'stage_failed':
+        setPLStage(st, 'failed');
+        pmsg(`❌ ${st} 失败`);
+        plog(`❌ ${st} 失败: ${esc(bpEventMessage(evt))}`, 'error');
+        showBPFailure(st, bpEventMessage(evt));
+        BP.active = false;
+        break;
+
+      case 'run_completed':
+        setPLStage(st, 'done');
+        pmsg('✅ 流水线运行完成');
+        plog('✅ 全部阶段完成', 'done');
+        BP.active = false;
+        if (BP.es) { BP.es.close(); BP.es = null; }
+        loadBRuns();
+        break;
+
+      case 'run_failed':
+        pmsg('❌ 运行失败');
+        plog(`❌ ${esc(bpEventMessage(evt, '运行失败'))}`, 'error');
+        BP.active = false;
+        break;
+      case 'run_execution_error':
+        pmsg('❌ 运行失败');
+        plog(`❌ ${esc(bpEventMessage(evt, '运行失败'))}`, 'error');
+        showBPFailure(st, bpEventMessage(evt));
+        BP.active = false;
+        break;
+    }
+  };
+
+  es.onerror = () => {
+    if (!BP.es || BP.es !== es) return;
+    pmsg('⚠ 事件流已断开');
+    plog('⚠ 事件流断开', 'error');
+    const actionDiv = document.getElementById('pipeline-action');
+    if (actionDiv && !actionDiv.innerHTML) {
+      actionDiv.innerHTML = `<button onclick="connectBPEvents('${project}', '${runId}')" style="background:#1a4a7a;color:#a0c4ff;border:1px solid #1a4a7a;border-radius:4px;padding:6px 14px;cursor:pointer;font-size:12px">🔄 重新连接</button>`;
+    }
+  };
+}
+
+function stopBPEvents() {
+  if (BP.es) { BP.es.close(); BP.es = null; }
+}
+
+// ── Checkpoint UI ──
+
+async function fetchCheckpointUI(project, runId) {
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint`);
+    if (!res.ok) return;
+    const data = await res.json();
+    BP.checkpoint = data;
+    renderCheckpointUI(data);
+  } catch (_) {}
+}
+
+function renderCheckpointUI(data) {
+  const cp = data.checkpoint || {};
+  const runId = data.run_id;
+  const project = BP.project;
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+
+  if (Array.isArray(cp.quality_summary)) {
+    cp.quality_summary = cp.quality_summary.map(item => ({
+      ...item,
+      status: item.status === 'passed' ? 'pass' : item.status,
+    }));
+  }
+
+  const deliverables = Object.entries(cp.deliverables || {})
+    .map(([name, ver]) =>
+      `<div class="a-item">
+        <span>📄 ${esc(name)} <span style="color:#666">v${ver}</span></span>
+        <button onclick="viewBPArtifact('${esc(name)}', ${Number(ver)})">查看</button>
+      </div>`)
+    .join('') || '<div style="color:#666;font-size:12px">无产物</div>';
+
+  const quality = (cp.quality_summary || [])
+    .map(item =>
+      `<div style="font-size:12px;padding:1px 0">
+        <span style="color:${item.status === 'pass' ? '#34d399' : '#f87171'}">${item.status === 'pass' ? '✅' : '❌'}</span>
+        ${esc(item.skill_id)}: ${esc(item.issues || '')}
+      </div>`)
+    .join('') || '<div style="color:#666;font-size:12px">质量检查通过</div>';
+
+  const checkpointStage = cp.stage || data.stage || '';
+  const currentIdx = BP.stages.indexOf(checkpointStage);
+  const stageOpts = BP.stages.slice(0, Math.max(currentIdx, 0) + 1)
+    .map(s => `<option value="${s}" ${s === checkpointStage ? 'selected' : ''}>${s}</option>`).join('');
+
+  actionDiv.innerHTML = `
+    <div class="cp-card">
+      <h4>⏸ 需要人工批准</h4>
+      <div class="meta-grid">
+        <div>已完成: <strong>${esc(data.state_version?.split('T')[0] || runId.substring(0, 20))}</strong></div>
+        <div>下一阶段: <strong style="color:#60a5fa">${esc(cp.next_stage || '—')}</strong></div>
+      </div>
+      <div class="s-label">📦 阶段产物</div>
+      <div class="s-box">${deliverables}</div>
+      <div class="s-label">🔍 质量摘要</div>
+      <div class="s-box">${quality}</div>
+      <div>
+        <div class="s-label">反馈意见</div>
+        <textarea id="cp-feedback" rows="2" placeholder="退回时必填，批准时可留空"></textarea>
+      </div>
+      <div style="margin-top:6px">
+        <div class="s-label">退回目标阶段</div>
+        <select id="cp-target">${stageOpts}</select>
+      </div>
+      <div class="btn-row">
+        <button onclick="approveCP()" style="flex:2;background:#10b981;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">✅ 批准并继续</button>
+        <button onclick="rejectCP()" style="flex:2;background:#f87171;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">↩️ 退回</button>
+        <button onclick="deferCP()" style="flex:1;background:#374151;color:#888;border:none;border-radius:4px;padding:9px;cursor:pointer">⏹ 暂缓</button>
+      </div>
+    </div>`;
+}
+
+async function approveCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const feedback = document.getElementById('cp-feedback')?.value?.trim() || '';
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedback, expected_updated_at: bpCheckpointVersion(), start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus('✅ 已批准，继续执行');
+    document.getElementById('pipeline-action').innerHTML = '<div style="color:#34d399;font-size:12px">✅ 已批准，继续执行…</div>';
+    BP.checkpoint = null;
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 批准失败: ${e.message}`, true);
+  }
+}
+
+async function rejectCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const feedback = document.getElementById('cp-feedback')?.value?.trim();
+  const targetStage = document.getElementById('cp-target')?.value;
+  if (!feedback) { setStatus('⚠ 退回必须填写修改意见', true); return; }
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: targetStage, feedback, expected_updated_at: bpCheckpointVersion(), start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`↩️ 已退回至 ${targetStage}`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#f59e0b;font-size:12px">↩️ 已退回至 ${targetStage}，重新执行…</div>`;
+    BP.checkpoint = null;
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 退回失败: ${e.message}`, true);
+  }
+}
+
+async function deferCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  try {
+    await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/defer`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feedback: '', expected_updated_at: bpCheckpointVersion() }),
+    });
+    setStatus('⏹ 检查点已暂缓');
+  } catch (_) {}
+}
+
+// ── Artifact Viewer ──
+
+async function viewBPArtifact(name, version) {
+  const project = BP.project;
+  const runId = BP.runId;
+  if (!project || !runId) { setStatus('❌ 未选择运行', true); return; }
+
+  setStatus(`⏳ 加载 ${name}…`);
+  try {
+    const url = `${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/artifacts/${encodeURIComponent(name)}${version ? `?version=${version}` : ''}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
+
+    document.getElementById('bp-art-title').textContent = `📄 ${name} v${data.version || version || '?'}`;
+    const payload = data.payload || data;
+    const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+    document.getElementById('bp-art-content').textContent = text;
+    document.getElementById('bp-art-modal').classList.add('show');
+    setStatus(`查看: ${name}`);
+  } catch (e) {
+    setStatus(`❌ 加载产物失败: ${e.message}`, true);
+  }
+}
+
+function closeBPArtifact() {
+  document.getElementById('bp-art-modal').classList.remove('show');
+}
+
+// ── Failure Recovery ──
+
+function showBPFailure(stage, error) {
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+  const escapedStage = esc(stage);
+
+  // 计算上一阶段
+  const stageIdx = BP.stages.indexOf(stage);
+  const prevStage = stageIdx > 0 ? BP.stages[stageIdx - 1] : null;
+
+  actionDiv.innerHTML = `
+    <div style="background:#0d1b33;border:1px solid #f87171;border-radius:8px;padding:14px;margin-top:4px">
+      <div style="color:#f87171;font-weight:600;margin-bottom:6px">❌ ${escapedStage} 失败</div>
+      <pre style="font-size:11px;color:#888;white-space:pre-wrap;margin-bottom:10px">${esc(error || '无详细错误信息')}</pre>
+      <div style="font-size:11px;color:#a78bfa;margin-bottom:8px">💡 当前阶段的输入可能有问题，建议退回上一阶段修改策略后再试</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="retryBPStage('${escapedStage}')" style="flex:1;min-width:100px;background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">🔄 重试</button>
+        ${prevStage ? `<button onclick="retryBPStage('${prevStage}')" style="flex:1;min-width:100px;background:#f59e0b;color:#111;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">↩ 退回 ${prevStage}</button>` : ''}
+        <button onclick="showBPRerun()" style="flex:1;min-width:100px;background:#6b7280;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">📋 从已有阶段</button>
+      </div>
+    </div>`;
+}
+
+async function retryBPStage(stage) {
+  const project = BP.project;
+  const runId = BP.runId;
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/retry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: stage, start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`🔄 重试 ${stage}…`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#3b82f6;font-size:12px">🔄 重试 ${stage}…</div>`;
+    showPipelineUI({ run_id: runId });
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 重试失败: ${e.message}`, true);
+  }
+}
+
+async function showBPRerun() {
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+
+  // 获取已完成的阶段列表
+  let completed = [];
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(BP.project)}/runs/${encodeURIComponent(BP.runId)}`);
+    if (res.ok) {
+      const data = await res.json();
+      completed = (data.completed_stages || []).filter(s => s !== 'HANDOFF_TO_C');
+    }
+  } catch (_) {}
+
+  let stageOpts;
+  let warningHtml = '';
+  if (completed.length === 0) {
+    stageOpts = '<option value="">无可退回的已执行阶段</option>';
+    warningHtml = '<div style="color:#f87171;font-size:12px;margin-bottom:8px">⚠ 没有已完成的阶段，只能重新开始</div>';
+  } else {
+    stageOpts = completed.map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+
+  actionDiv.innerHTML = `
+    <div style="background:#0d1b33;border:1px solid #f59e0b;border-radius:8px;padding:14px;margin-top:4px">
+      <div style="color:#f59e0b;font-weight:600;margin-bottom:8px">↩ 从已有阶段重跑</div>
+      ${warningHtml}
+      ${completed.length > 0 ? `<div class="s-label">已完成的阶段（选择一个重新开始）</div>
+      <select id="bp-rerun-stage" style="width:100%;box-sizing:border-box;background:#16213e;color:#e0e0e0;border:1px solid #1a4a7a;border-radius:4px;padding:7px;margin-top:4px;margin-bottom:8px">${stageOpts}</select>
+      <div class="s-label">原因</div>
+      <textarea id="bp-rerun-reason" rows="2" style="width:100%;box-sizing:border-box;background:#16213e;color:#e0e0e0;border:1px solid #1a4a7a;border-radius:4px;padding:7px;margin-top:4px;font-family:inherit;font-size:13px" placeholder="说明重跑原因…"></textarea>
+      <button onclick="confirmBPRerun()" style="width:100%;background:#f59e0b;color:#111;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600;margin-top:8px">🚀 确认重跑</button>` : '<div style="color:#888;font-size:12px">请先创建新运行</div>'}
+    </div>`;
+}
+
+async function confirmBPRerun() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const targetStage = document.getElementById('bp-rerun-stage')?.value;
+  const reason = document.getElementById('bp-rerun-reason')?.value?.trim() || '用户手动触发重跑';
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/rerun`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: targetStage, reason, start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`↩ 从 ${targetStage} 重跑…`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#f59e0b;font-size:12px">↩ 从 ${targetStage} 重跑…</div>`;
+    showPipelineUI({ run_id: runId });
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 重跑失败: ${e.message}`, true);
+  }
+}
+
+// ── Run List in Sidebar ──
+
+async function loadBRuns() {
+  if (!state.activeProject) return;
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs`);
+    if (!res.ok) return;
+    const runs = await res.json();
+    renderBRunList(runs);
+  } catch (_) {}
+}
+
+function renderBRunList(runs) {
+  let container = document.getElementById('b-runs-section');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'b-runs-section';
+    const fileTree = document.getElementById('file-tree');
+    if (fileTree && fileTree.parentNode) {
+      fileTree.parentNode.insertBefore(container, fileTree.nextSibling);
+    }
+  }
+
+  if (!runs.length) {
+    container.innerHTML = '<div style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:4px">B-Agent</div><div style="font-size:11px;color:#555">暂无运行</div>';
+    return;
+  }
+
+  const statusColor = {
+    'ready':'#3b82f6','retry_pending':'#3b82f6','running':'#f59e0b','validating':'#f59e0b','waiting_human_approval':'#f59e0b',
+    'completed':'#10b981','failed':'#f87171','paused':'#888','blocked_by_materials':'#a78bfa',
+  };
+
+  const statusLabel = {
+    'waiting_human_approval':'⏸等待','running':'▶运行中','validating':'▶运行中','failed':'❌失败',
+    'completed':'✅完成','paused':'⏹暂停','blocked_by_materials':'📦缺材料',
+    'ready':'ready','retry_pending':'retry',
+  };
+
+  container.innerHTML = `
+    <div style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between">
+      <span>B-Agent (${runs.length})</span>
+      <button onclick="loadBRuns()" style="background:none;border:none;color:#666;cursor:pointer;font-size:10px" title="刷新">🔄</button>
+    </div>
+    ${runs.slice(0, 8).map(r => {
+      const status = bpStatus(r.status);
+      const color = statusColor[status] || '#555';
+      const label = statusLabel[status] || r.status;
+      const rid = (r.run_id || '').substring(0, 28);
+      return `<div class="b-run-item${r.run_id === BP.runId ? ' active' : ''}" onclick="switchBRun('${r.run_id}')" title="${esc(r.run_id)}">
+        <div style="display:flex;align-items:center;gap:4px">
+          <span class="dot" style="background:${color}"></span>
+          <span class="rid">${esc(rid)}</span>
+          <span class="rstatus" style="color:${color}">${label}</span>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+async function switchBRun(runId) {
+  if (!state.activeProject) return;
+  BP.runId = runId;
+  BP.active = false;
+  if (BP.es) { BP.es.close(); BP.es = null; }
+
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs/${encodeURIComponent(runId)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    showPipelineUI({ run_id: runId });
+    pmsg(`状态: ${data.status}${data.blocked_reason ? ' — ' + esc(data.blocked_reason) : ''}`);
+
+    const runStatus = bpStatus(data.status);
+
+    if (runStatus === 'waiting_human_approval') {
+      const idx = BP.stages.indexOf(data.current_stage);
+      BP.stages.forEach((s, i) => {
+        if (i < idx) setPLStage(s, 'done');
+        else if (i === idx) setPLStage(s, 'waiting');
+      });
+      fetchCheckpointUI(state.activeProject, runId);
+    } else if (runStatus === 'completed') {
+      BP.stages.forEach(s => setPLStage(s, 'done'));
+      plog('✅ 运行已完成', 'done');
+    } else if (runStatus === 'failed') {
+      const idx = BP.stages.indexOf(data.current_stage);
+      if (idx >= 0) setPLStage(data.current_stage, 'failed');
+      showBPFailure(data.current_stage, data.blocked_reason || '');
+    } else if (runStatus === 'running' || runStatus === 'validating') {
+      BP.active = true;
+      connectBPEvents(state.activeProject, runId);
+    }
+
+    // Load artifacts
+    const artRes = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs/${encodeURIComponent(runId)}/artifacts`);
+    if (artRes.ok) {
+      BP.artifactList = await artRes.json();
+      if (BP.artifactList.length) {
+        let html = '<div class="s-label" style="margin-top:8px">📂 所有产物</div><div class="s-box">';
+        BP.artifactList.forEach(a => {
+          html += `<div class="a-item"><span>📄 ${esc(a.name)} <span style="color:#666">v${a.latest_version}</span></span>
+            <button onclick="viewBPArtifact('${esc(a.name)}', ${a.latest_version})">查看</button></div>`;
+        });
+        html += '</div>';
+        document.getElementById('pipeline-action').innerHTML += html;
+      }
+    }
+
+    loadBRuns();
+    setStatus(`切换到: ${runId.substring(0, 30)}…`);
+  } catch (e) {
+    setStatus(`❌ 加载运行失败: ${e.message}`, true);
+  }
+}
+
+// Extend ESC handler for new modals
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('bp-modal')?.classList.contains('show')) closeBPSetup();
+    if (document.getElementById('bp-art-modal')?.classList.contains('show')) closeBPArtifact();
+  }
+});
+
+// Hook into project selection to load B runs
+(function() {
+  const origSelect = window.selectProject;
+  if (origSelect) {
+    window.selectProject = async function(name) {
+      BP.runId = null; BP.active = false; BP.checkpoint = null;
+      if (BP.es) { BP.es.close(); BP.es = null; }
+      await origSelect(name);
+      loadBRuns();
+    };
+  }
+})();
 
 
 // ═══════════════════════════════════════════════════════════
 // SSE 进度（可复用于 B/C/D/E）
 // ═══════════════════════════════════════════════════════════
 
-function startSSE(project, group, onDone) {
+function startSSE(project, group, onDone, runId = null) {
   abortTask(); // 先断开旧连接
   
   const wrap = document.getElementById('progress-wrap');
@@ -1192,7 +2064,8 @@ function startSSE(project, group, onDone) {
   
   const icons = { init: '📂', searching: '🔍', generating: '✍️', writing: '💾', compiling: '📄', done: '✅', error: '❌' };
   
-  const es = new EventSource(`${API}/tasks/${project}/${group}/stream`);
+  const query = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
+  const es = new EventSource(`${API}/tasks/${encodeURIComponent(project)}/${group}/stream${query}`);
   state.sseSource = es;
   
   es.onmessage = (e) => {
@@ -1402,7 +2275,7 @@ function clearResult() {
 }
 
 function esc(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1685,6 +2558,106 @@ document.addEventListener('keydown', (e) => {
         <button class="btn-primary" id="mode-btn-append" style="flex:1;background:#1a3a4a">📎 追加 (append)<br><small style="color:#888">保留已有文件，追加新内容</small></button>
         <button class="btn-danger" id="mode-btn-overwrite" style="flex:1;background:#5c1a1a">🗑️ 覆盖 (overwrite)<br><small style="color:#a88">清空旧文件后重建</small></button>
       </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── B-Agent Pipeline 设置模态 ── -->
+<div id="bp-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3>🚀 B-Agent 流水线</h3>
+      <button class="modal-close" onclick="closeBPSetup()">✕</button>
+    </div>
+    <div class="modal-body">
+      <div class="f-row">
+        <div class="f-grp">
+          <label>进入模式</label>
+          <select id="bp-entry-mode" onchange="onBPModeChange()">
+            <option value="from_topic">from_topic — 从课题开始</option>
+            <option value="from_research_question">from_research_question — 从研究问题开始</option>
+            <option value="from_literature">from_literature — 有文献</option>
+            <option value="from_draft">from_draft — 有草稿</option>
+            <option value="from_reviews">from_reviews — 有论文+审稿意见</option>
+          </select>
+        </div>
+        <div class="f-grp">
+          <label>论文类型</label>
+          <select id="bp-paper-type">
+            <option value="review">综述 (review)</option>
+            <option value="empirical">实证 (empirical)</option>
+            <option value="conceptual">概念 (conceptual)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="f-grp" style="flex:2">
+          <label>论文主题 <span style="color:#e94560">*</span></label>
+          <input type="text" id="bp-topic" placeholder="如: 大语言模型在学术写作中的可靠性" />
+        </div>
+        <div class="f-grp">
+          <label>语言</label>
+          <select id="bp-language">
+            <option value="zh-CN">中文 (zh-CN)</option>
+            <option value="en">英文 (en)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="f-grp">
+          <label>目标阶段</label>
+          <select id="bp-target-stage">
+            <option value="HANDOFF_TO_C">HANDOFF_TO_C — 完整流水线</option>
+            <option value="DRAFTING">DRAFTING — 到生成初稿</option>
+            <option value="REVIEW">REVIEW — 到审稿</option>
+            <option value="REVISION">REVISION — 到修订</option>
+            <option value="INTEGRITY_AUDIT">INTEGRITY_AUDIT — 到完整性审查</option>
+            <option value="FINAL_AUDIT">FINAL_AUDIT — 到终审</option>
+          </select>
+        </div>
+        <div class="f-grp">
+          <label>目标字数</label>
+          <input type="number" id="bp-target-words" value="6000" min="1000" max="50000" />
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="f-grp">
+          <label>引用数量</label>
+          <input type="number" id="bp-ref-count" value="10" min="0" max="50" />
+        </div>
+        <div class="f-grp">
+          <label>&nbsp;</label>
+          <div class="c-row" style="padding-top:6px">
+            <label><input type="checkbox" id="bp-allow-web-search" checked /> 允许联网检索</label>
+            <label><input type="checkbox" id="bp-auto-approve" /> 自动批准</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="f-grp" style="margin-bottom:6px">
+        <label>额外约束（可选）</label>
+        <textarea id="bp-constraints" rows="2" placeholder="如: 使用 IEEE 格式、需包含伪代码、重点突出方法部分…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeBPSetup()">取消</button>
+      <button class="btn-submit" onclick="submitBPipeline()">🚀 创建并启动</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── B-Agent 产物查看模态 ── -->
+<div id="bp-art-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="bp-art-title">产物查看</h3>
+      <button class="modal-close" onclick="closeBPArtifact()">✕</button>
+    </div>
+    <div class="modal-body">
+      <pre id="bp-art-content">加载中…</pre>
     </div>
   </div>
 </div>

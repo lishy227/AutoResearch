@@ -1,0 +1,4 @@
+interface:
+  display_name: "Review Paper"
+  short_description: "Run one evidence-backed specialist review"
+  default_prompt: "Use $review-paper to review the complete paper from the assigned specialist role and return precisely located, material-aware, testable findings."

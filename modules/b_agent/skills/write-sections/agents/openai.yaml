@@ -1,0 +1,4 @@
+interface:
+  display_name: "Write Paper Sections"
+  short_description: "Draft grounded LaTeX sections and a manifest"
+  default_prompt: "Use $write-sections to draft the complete LaTeX paper from approved contracts while citing only verified keys and tracing every numeric result to an experiment."

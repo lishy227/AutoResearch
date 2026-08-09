@@ -1,0 +1,21 @@
+{
+  "_meta": {
+    "task": "lang_check",
+    "project": "test-paper",
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\test-paper",
+    "created_at": "2026-08-09T08:45:17Z",
+    "scope": "selection"
+  },
+  "selection": {
+    "text": "\\usepackage{graphicx}",
+    "file": "main.tex",
+    "section_title": "",
+    "start_line": 4,
+    "end_line": 4
+  },
+  "context": "",
+  "focus": [
+    "grammar"
+  ],
+  "intent": ""
+}

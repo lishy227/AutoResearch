@@ -707,7 +707,7 @@ class WorkflowEngine:
                 "intent": self.intent,
             }
 
-        self.progress("done",
+        self.progress("complete",
                       f"工作流完成 → next={stage['next']}", 100)
 
         return {
@@ -786,4 +786,13 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> dict:
         progress=progress,
     )
 
-    return engine.execute()
+    result = engine.execute()
+
+    # ── 写 result.json（和 request.json 同级）──
+    result_path = proj_dir / "E" / "result.json"
+    result_path.write_text(
+        json.dumps(result, ensure_ascii=False, indent=2),
+        encoding="utf-8",
+    )
+
+    return result

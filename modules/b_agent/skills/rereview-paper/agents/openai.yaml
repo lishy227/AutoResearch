@@ -1,0 +1,4 @@
+interface:
+  display_name: "Re-review Paper"
+  short_description: "Verify revisions and detect new regressions"
+  default_prompt: "Use $rereview-paper to test every acceptance criterion against the actual revised paper, reconcile revision records, and identify newly introduced issues."

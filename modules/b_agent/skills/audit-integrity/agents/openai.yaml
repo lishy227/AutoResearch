@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit Paper Integrity"
+  short_description: "Audit claims, citations, experiments, and LaTeX"
+  default_prompt: "Use $audit-integrity to independently audit the actual draft and report every citation, claim, experiment, structure, manifest, and LaTeX defect without repairing it."

@@ -1,0 +1,14 @@
+{
+  "id": "render-figures",
+  "version": "1.0.0",
+  "description": "Convert approved evidence-backed figure plans into safe declarative render specifications",
+  "stage": "PAPER_PLANNING",
+  "agent_role": "visualization_planner",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write"],
+  "dependencies": ["plan-paper"],
+  "validators": ["figure-spec-integrity"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "figure_specs"
+}

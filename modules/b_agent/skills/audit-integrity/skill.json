@@ -1,0 +1,7 @@
+{
+  "id": "audit-integrity", "version": "1.0.0", "description": "独立审计论文初稿的引用、论点、实验和 LaTeX 完整性",
+  "stage": "INTEGRITY_AUDIT", "agent_role": "integrity_auditor",
+  "input_contract": "references/input-schema.json", "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write", "autolib_tools"], "dependencies": ["write-sections"],
+  "validators": ["audit-report-consistency"], "retry_policy": {"max_attempts": 1}, "artifact_name": "integrity_report"
+}

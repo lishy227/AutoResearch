@@ -1,0 +1,34 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["sources", "citation_keys", "verification_summary"],
+  "properties": {
+    "sources": {
+      "type": "array",
+      "items": {
+        "type": "object", "required": ["source_id", "title", "authors", "year", "doi", "arxiv_id", "url", "verification_status", "verification_note", "evidence_tier", "relevance_score"],
+        "properties": {
+          "source_id": {"type": "string", "pattern": "^SRC-[0-9]{3,}$"},
+          "title": {"type": "string", "minLength": 2},
+          "authors": {"type": "array", "items": {"type": "string"}},
+          "year": {"type": ["integer", "null"]},
+          "doi": {"type": ["string", "null"]},
+          "arxiv_id": {"type": ["string", "null"]},
+          "url": {"type": ["string", "null"]},
+          "abstract": {"type": ["string", "null"]},
+          "verification_status": {"enum": ["verified", "unverified"]},
+          "verification_note": {"type": "string"},
+          "evidence_tier": {"enum": ["peer_reviewed", "preprint", "official", "secondary", "unknown"]},
+          "relevance_score": {"type": "integer", "minimum": 0, "maximum": 10}
+        }, "additionalProperties": false
+      }
+    },
+    "citation_keys": {"type": "object", "additionalProperties": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9:_-]*$"}},
+    "verification_summary": {
+      "type": "object", "required": ["verified_count", "unverified_count"],
+      "properties": {"verified_count": {"type": "integer", "minimum": 0}, "unverified_count": {"type": "integer", "minimum": 0}},
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,19 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["paper", "reviewer_role", "claims", "integrity_report"],
+  "properties": {
+    "paper": {"type": "object"},
+    "reviewer_role": {"enum": ["methodology", "evidence", "domain", "writing_structure", "devils_advocate"]},
+    "claims": {"type": "array"},
+    "integrity_report": {"type": "object"},
+    "entry_mode": {"type": "string"},
+    "paper_type": {"type": "string"},
+    "target_stage": {"type": "string"},
+    "available_material_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "current_date": {"type": "string", "format": "date"},
+    "current_year": {"type": "integer", "minimum": 1900},
+    "language": {"type": "string"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Handoff Paper to C"
+  short_description: "Package the audited B-to-C handoff contract"
+  default_prompt: "Use $handoff-to-c to package a final-audited paper with provenance, protected scientific content, allowed language-only changes, and remaining non-blocking issues."

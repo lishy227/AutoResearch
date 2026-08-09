@@ -1,0 +1,9 @@
+{
+  "_meta": {
+    "task": "langcheck",
+    "project": "cn-test-paper",
+    "created_at": "2026-07-25T01:03:00Z"
+  },
+  "mode": "full",
+  "checks": ["grammar", "style", "citation"]
+}

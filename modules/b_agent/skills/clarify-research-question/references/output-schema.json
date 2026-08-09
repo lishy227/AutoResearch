@@ -1,0 +1,32 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["research_question", "sub_questions", "hypotheses", "scope", "methodology", "keywords", "ethical_flags"],
+  "properties": {
+    "research_question": {"type": "string", "minLength": 10},
+    "sub_questions": {"type": "array", "items": {"type": "string", "minLength": 5}, "uniqueItems": true},
+    "hypotheses": {"type": "array", "items": {"type": "string", "minLength": 5}, "uniqueItems": true},
+    "scope": {
+      "type": "object",
+      "required": ["in_scope", "out_of_scope"],
+      "properties": {
+        "in_scope": {"type": "array", "items": {"type": "string"}},
+        "out_of_scope": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "methodology": {
+      "type": "object",
+      "required": ["type", "design", "data_requirements"],
+      "properties": {
+        "type": {"enum": ["conceptual", "review", "empirical"]},
+        "design": {"type": "string", "minLength": 3},
+        "data_requirements": {"type": "array", "items": {"type": "string"}}
+      },
+      "additionalProperties": false
+    },
+    "keywords": {"type": "array", "minItems": 3, "items": {"type": "string", "minLength": 2}, "uniqueItems": true},
+    "ethical_flags": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": false
+}
