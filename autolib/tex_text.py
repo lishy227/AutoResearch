@@ -38,6 +38,8 @@ import re
 
 # 注释：% 到行尾（忽略 \% 转义）
 _COMMENT_RE = re.compile(r"(?<!\\)%.*$")
+# LaTeX 转义特殊字符：\% \_ \# \$ \{ \} → 原字符；\& → &（后随 & 分隔符处理）
+_ESCAPED_CHAR_RE = re.compile(r"\\([%&#_${}])")
 
 # 行内公式：$...$（非贪婪，支持连续公式 $H$和$W$）
 _INLINE_MATH_RE = re.compile(r"\$[^$]*?\$")
@@ -156,6 +158,8 @@ def _process_line(line: str) -> str:
     """单行转换：去注释/公式/引用/命令，保留文本，行内 1:1。"""
     # 1. 注释
     line = _COMMENT_RE.sub("", line)
+    # 1b. LaTeX 转义字符还原（\% → %，否则残留被 LLM 放进 JSON 会成非法转义）
+    line = _ESCAPED_CHAR_RE.sub(r"\1", line)
     # 2. 公式（行内 $...$、\(...\)、\[...\]、$$...$$、单独 $$ 行）
     line = _BARE_DISPLAY_RE.sub("", line)
     line = _DISPLAY_MATH_RE.sub("", line)

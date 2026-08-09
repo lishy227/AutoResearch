@@ -144,6 +144,17 @@ def parse_json_response(raw: str) -> dict | list:
     except json.JSONDecodeError:
         pass
 
+
+
+    # Fix invalid escape sequences (e.g. "\\%" from LaTeX remnants in
+    # original fields). JSON only allows \\" \\\\ \\/ \\b \\f \\n \\r \\t \\uXXXX.
+    fixed2 = (fixed.replace("\\%", "%").replace("\\#", "#").replace("\\$", "$")
+                   .replace("\\_", "_").replace("\\{", "{").replace("\\}", "}")
+                   .replace("\\&", "&"))
+    try:
+        return json.loads(fixed2)
+    except json.JSONDecodeError:
+        pass
     # Truncation recovery (superset of the old bracket-extraction fallback:
     # also handles "prefix text {json} suffix" by taking the first complete
     # structure, but is string-aware and won't grab a stray inner object
