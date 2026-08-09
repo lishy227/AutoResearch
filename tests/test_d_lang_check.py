@@ -253,3 +253,39 @@ def test_call_llm_no_key(monkeypatch):
     with pytest.raises(LS.LLMServiceError) as ei:
         LS.call_llm("sys", "user")
     assert ei.value.code == "NO_API_KEY"
+
+
+# ═══════════════════════════════════════════════════════════════
+# 5. json_mode 兑底：DeepSeek 要求 prompt 含 'json' 字样
+# ═══════════════════════════════════════════════════════════════
+
+def test_json_mode_appends_json_instruction(monkeypatch):
+    """json_mode=True 且提示词不含 'json' 时，自动追加 JSON 指令（DeepSeek 400 坑的兑底）。"""
+    captured = {}
+
+    def _fake_call(messages, model, temperature, max_tokens, json_mode, timeout):
+        captured["messages"] = messages
+        return '{"ok": true}'
+
+    monkeypatch.setattr(LS, "_call_deepseek", _fake_call)
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+
+    LS.call_llm("输出格式：{\"a\": 1}", "text", json_mode=True)
+    msgs = captured["messages"]
+    assert len(msgs) == 3
+    assert "json" in msgs[-1]["content"].lower()
+
+
+def test_json_mode_no_extra_message_when_prompt_has_json(monkeypatch):
+    captured = {}
+
+    def _fake_call(messages, model, temperature, max_tokens, json_mode, timeout):
+        captured["messages"] = messages
+        return '{"ok": true}'
+
+    monkeypatch.setattr(LS, "_call_deepseek", _fake_call)
+    monkeypatch.setenv("LLM_API_KEY", "sk-test")
+
+    LS.call_llm("Output JSON format: {\"a\": 1}", "text", json_mode=True)
+    assert len(captured["messages"]) == 2  # 不追加
+

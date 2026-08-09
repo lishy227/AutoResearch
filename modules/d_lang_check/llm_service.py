@@ -93,6 +93,17 @@ def call_llm(
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_message},
     ]
+    if json_mode:
+        # DeepSeek 要求：启用 json_object 时 prompt 中必须出现 'json' 字样，
+        # 否则返回 400 invalid_request_error。代码层兑底，不依赖提示词措辞。
+        if "json" not in (system_prompt + user_message).lower():
+            messages.append({
+                "role": "system",
+                "content": (
+                    "Respond with valid JSON only (no markdown fences, no extra text). "
+                    "Follow the exact JSON structure requested in the output format section."
+                ),
+            })
 
     for attempt in range(max_retries):
         try:
