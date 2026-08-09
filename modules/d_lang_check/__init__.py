@@ -282,41 +282,61 @@ def _run_lang_check_full(
     total = len(chunks)
     all_issues: list[dict] = []
 
-    for i, chunk in enumerate(chunks, 1):
+    # 并发检查：语言检查是行/句级独立任务，块间零依赖，可并行。
+    # 线程池 max_workers=3（DeepSeek 限流安全线），单块失败不中断整体。
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    def _check_one(idx_chunk: tuple[int, dict]) -> dict:
+        i, chunk = idx_chunk
         file = chunk.get("file", "")
         base = int(chunk.get("start_line", 1))
-        _p("checking",
-           f"检查 {i}/{total}：{file}（{len(chunk['text'])} 字符）…",
-           25 + int((i - 1) / total * 60))
-
         chunk_intent = intent
         if outline_text:
             chunk_intent = (f"论文整体结构：\n{outline_text}\n"
                             f"当前检查文件：{file}"
                             + (f"\n用户要求：{intent}" if intent else ""))
-
         try:
             output = check_language(
                 chunk["text"], focus=focus or None, intent=chunk_intent,
             )
         except Exception as e:
             logger.error(f"全文检查失败（{file}）: {e}")
-            _p("error", f"检查失败（{file}）: {e}", 0)
-            return [{"type": "style", "line": base,
-                     "message": f"语言检查失败（{file}）: {e}",
-                     "fix": "请检查 .env 中 LLM_API_KEY 配置"}]
-
-        # 注：不再做 LaTeX 保护区过滤 —— check_language 内部已通过
-        # latex_to_text 剥离 LaTeX 命令（行号 1:1），LLM 接触不到 LaTeX，
-        # 事后按原始文本行号过滤反而会误杀真实 issue（行号错位）。
-
+            return {"error": True, "file": file, "base": base,
+                    "message": str(e)}
         # 行号映射：块内行号 → 合并视图行号
+        # （注：不再做 LaTeX 保护区过滤 —— check_language 内部已通过
+        #  latex_to_text 剥离 LaTeX 命令（行号 1:1），LLM 接触不到 LaTeX，
+        #  事后按原始文本行号过滤反而会误杀真实 issue（行号错位）。）
         for r in output:
             if r.get("line"):
                 r["line"] = base + int(r["line"]) - 1
             if file:
                 r["file"] = file
-        all_issues.extend(output)
+        return {"error": False, "file": file, "issues": output}
+
+    max_workers = min(3, max(1, total))
+    with ThreadPoolExecutor(max_workers=max_workers) as ex:
+        futures = [ex.submit(_check_one, (i, chunk))
+                   for i, chunk in enumerate(chunks, 1)]
+        done_count = 0
+        for fut in as_completed(futures):
+            done_count += 1
+            result = fut.result()
+            if result["error"]:
+                all_issues.append({
+                    "type": "style", "line": result["base"],
+                    "message": f"语言检查失败（{result['file']}）: {result['message']}",
+                    "fix": "请检查 .env 中 LLM_API_KEY 配置",
+                })
+                _p("error",
+                   f"检查失败（{result['file']}）: {result['message'][:80]}",
+                   25 + int(done_count / total * 60))
+            else:
+                all_issues.extend(result["issues"])
+                _p("checking",
+                   f"检查完成 {done_count}/{total}：{result['file']}（"
+                   f"{len(result['issues'])} 条）",
+                   25 + int(done_count / total * 60))
 
     all_issues.sort(key=lambda r: r.get("line", 0))
     type_counts = _count_by_type(all_issues)
