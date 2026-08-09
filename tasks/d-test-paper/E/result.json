@@ -1,0 +1,71 @@
+{
+  "next": "check",
+  "done": [
+    "gates_6"
+  ],
+  "notes": "⛔ 质量门未全部通过，流转被阻断 (通过 5/6，未通过: G1)\n建议下一步: 回到「质量检查」阶段修复后重新运行 Gate",
+  "gate_blocked": true,
+  "blocked_gates": [
+    "G1"
+  ],
+  "skills_to_invoke": null,
+  "gates": [
+    {
+      "gate_id": "G1",
+      "name_zh": "引用核验",
+      "status": "fail",
+      "score": 50,
+      "passed": false,
+      "issues": [
+        "4 个长章节无引用: 引言, 方法, 实验与分析",
+        "refs.bib 不存在"
+      ]
+    },
+    {
+      "gate_id": "G2",
+      "name_zh": "数据完整性",
+      "status": "pass",
+      "score": 92,
+      "passed": true,
+      "issues": [
+        "1 个表引用无对应 label: \\ref{tab:",
+        "1 个表 label 未被引用: \\label{tab:"
+      ]
+    },
+    {
+      "gate_id": "G3",
+      "name_zh": "逻辑一致性",
+      "status": "pass",
+      "score": 80,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "gate_id": "G4",
+      "name_zh": "过度声称",
+      "status": "pass",
+      "score": 100,
+      "passed": true,
+      "issues": []
+    },
+    {
+      "gate_id": "G5",
+      "name_zh": "格式合规",
+      "status": "pass",
+      "score": 70,
+      "passed": true,
+      "issues": [
+        "缺少 \\author",
+        "缺少参考文献配置"
+      ]
+    },
+    {
+      "gate_id": "G6",
+      "name_zh": "隐私审查",
+      "status": "pass",
+      "score": 100,
+      "passed": true,
+      "issues": []
+    }
+  ]
+}

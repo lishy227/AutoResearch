@@ -583,6 +583,19 @@ class GateRunner:
 # 区块 6: 工作流状态机
 # ═══════════════════════════════════════════════════════════════
 
+_NEXT_ZH = {
+    "generate": "生成初稿",
+    "polish": "润色",
+    "check": "质量检查",
+    "compile": "编译PDF",
+}
+
+
+def nextMapZh(next_stage: str) -> str:
+    """next 阶段值 → 中文名（未知值原样返回）。"""
+    return _NEXT_ZH.get(next_stage, next_stage)
+
+
 class WorkflowEngine:
     """工作流编排核心。
 
@@ -611,6 +624,7 @@ class WorkflowEngine:
         },
         "polish_done": {
             "next": "check",
+            "retry_next": "polish",   # Gate 未通过 → 回润色修复
             "description": "润色完成 → 运行 6 道 Gate 质量门禁 "
                            "+ 可选 nature-ref-verifier / nature-reviewer / nature-statistics / nature-data",
             "run_skills": ["nature-ref-verifier", "nature-statistics", "nature-data"],
@@ -618,6 +632,7 @@ class WorkflowEngine:
         },
         "check_done": {
             "next": "compile",
+            "retry_next": "check",    # Gate 未通过 → 回质量检查修复
             "description": "全部 Gate 通过 → 最终编译。"
                            "可选 nature-paper2ppt / nature-paper-to-patent 生成衍生输出。",
             "run_skills": [],
@@ -679,6 +694,9 @@ class WorkflowEngine:
 
         # ── 组装返回 ──
         done: list[str] = []
+        gate_blocked = False
+        blocked_gates: list[str] = []
+        next_stage = stage["next"]
         notes = stage["description"]
 
         if run_skills:
@@ -689,7 +707,17 @@ class WorkflowEngine:
             failed = [g.gate_id for g in gate_results if not g.passed]
             done.append(f"gates_{len(gate_results)}")
             if failed:
-                notes += f"\n未通过 Gate: {', '.join(failed)}"
+                # ⛔ Gate 未通过 → 阻断流转，回退到 retry_next 阶段修复
+                gate_blocked = True
+                blocked_gates = failed
+                next_stage = stage.get("retry_next", stage["next"])
+                retry_zh = nextMapZh(next_stage)
+                notes = (f"⛔ 质量门未全部通过，流转被阻断 "
+                         f"(通过 {len(gate_results) - len(failed)}/{len(gate_results)}，"
+                         f"未通过: {', '.join(failed)})\n"
+                         f"建议下一步: 回到「{retry_zh}」阶段修复后重新运行 Gate")
+                if run_skills:
+                    notes += f"\n\n待调用 Skill ({len(run_skills)} 个): {', '.join(run_skills)}"
             else:
                 notes += "\n全部 Gate 通过"
 
@@ -708,12 +736,14 @@ class WorkflowEngine:
             }
 
         self.progress("complete",
-                      f"工作流完成 → next={stage['next']}", 100)
+                      f"工作流完成 → next={next_stage}", 100)
 
         return {
-            "next": stage["next"],
+            "next": next_stage,
             "done": done,
             "notes": notes,
+            "gate_blocked": gate_blocked,
+            "blocked_gates": blocked_gates,
             "skills_to_invoke": skill_instructions,
             "gates": [
                 {
@@ -746,8 +776,11 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> dict:
     返回:
         {
             "next": str,                # generate | polish | check | compile
+                                        # Gate 未通过时 = retry_next（回退修复阶段）
             "done": list[str],          # 已完成项
             "notes": str,               # 人类可读说明
+            "gate_blocked": bool,       # True = 有 Gate 未通过，流转被阻断
+            "blocked_gates": list[str], # 未通过的 Gate id 列表（如 ["G1"]），无则 []
             "skills_to_invoke": {       # 待调用 Skill 及上下文 (null 表示无需调用)
                 "skills": ["nature-polishing", ...],
                 "paper_dir": "...",

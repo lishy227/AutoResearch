@@ -50,7 +50,7 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 | `b_agent` | ✅ 完整实现 | **论文生成 Agent 流水线**。六层架构：Intake（入口模式判断）→ StateMachine（14 个 Stage 状态机，暂停/恢复/重试/人工检查点）→ SkillRuntime（15 个内置 skill：clarify-research-question / plan-literature-search / search-literature / verify-sources / synthesize-evidence / plan-paper / write-sections / audit-integrity / review-paper / plan-revision / revise-paper / rereview-paper / final-audit / handoff-to-c / render-figures）→ Scheduler → LLM Provider（OpenAI 兼容，默认 DeepSeek）→ 校验器（确定性代码层校验，不依赖 prompt）。文献检索走 OpenAlex + Crossref，带缓存与 provenance 追踪。修订写回走 DocGraph。 |
 | `c_polish` | ⬜ stub | 润色引擎（academic / concise / fluent）。接口就绪，逻辑待实现（可接 SkillExecutor 的 polishing skill）。 |
 | `d_lang_check` | ✅ 已实现（DeepSeek 驱动） | 学术语言工具箱：语言检查 / Academizer 学术风格转换 / 标题 & 摘要生成 / 5 维段落改写 / 引用完整性审计，6 大能力全部由 DeepSeek LLM 驱动（capabilities + llm_service + llm_prompts），`D_LANG_SERVICE=mock` 离线模式。**全文检查**：按文件分块（merge_svc segments 坐标）→ tex_text 剥离 → 中/英语言自动识别切提示词 → 线程池并发检查（max_workers=3）→ 行号映射回合并视图 → 按行号排序合并。preamble 不送检，公式/引用/LaTeX 命令不送检。详见下文「D 组全文检查数据流」。 |
-| `e_workflow` | ✅ 已实现 | 工作流状态机（idle → draft_done → polish_done → check_done → ready）+ SkillRegistry（17 个 nature-skill 元数据注册）+ **6 道质量 Gate**（G1 引用核验 / G2 数据完整性 / G3 逻辑一致性 / G4 过度声称 / G5 格式合规 / G6 隐私审查，正则扫描 .tex 真实执行）+ WorkflowEngine 编排。 |
+| `e_workflow` | ✅ 已实现 | 工作流状态机（idle → draft_done → polish_done → check_done → ready）+ SkillRegistry（17 个 nature-skill 元数据注册）+ **6 道质量 Gate**（G1 引用核验 / G2 数据完整性 / G3 逻辑一致性 / G4 过度声称 / G5 格式合规 / G6 隐私审查，正则扫描 .tex 真实执行）+ WorkflowEngine 编排。**Gate 阻断语义**：任一 Gate 未通过 → `gate_blocked=True` + `blocked_gates` 列出失败项，`next` 回退到 `retry_next`（check_done→check / polish_done→polish），不再放行到编译。 |
 
 ### D 组全文检查数据流
 
@@ -173,7 +173,7 @@ pip install pytest
 pytest tests/ -q
 ```
 
-覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性。当前 **141 用例全绿**。
+覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性、E 组 6 道 Gate 与阻断语义。当前 **151 用例全绿**。
 
 ## 已知限制
 
