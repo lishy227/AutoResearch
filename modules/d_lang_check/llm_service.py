@@ -144,17 +144,55 @@ def parse_json_response(raw: str) -> dict | list:
     except json.JSONDecodeError:
         pass
 
-    # Try to extract JSON array or object from mixed text
-    for start_char, end_char in [("[", "]"), ("{", "}")]:
-        idx_s = raw.find(start_char)
-        idx_e = raw.rfind(end_char)
-        if idx_s >= 0 and idx_e > idx_s:
-            try:
-                return json.loads(raw[idx_s:idx_e + 1])
-            except json.JSONDecodeError:
+    # Truncation recovery (superset of the old bracket-extraction fallback:
+    # also handles "prefix text {json} suffix" by taking the first complete
+    # structure, but is string-aware and won't grab a stray inner object
+    # from a truncated response).: LLM responses can be cut off mid-JSON when
+    # they exceed max_tokens (e.g. whole-document checks). Strategy:
+    # find the LAST complete child structure inside the root (the point
+    # where the open-bracket stack shrank to its minimum), cut there,
+    # then re-close the brackets that were still open at that point.
+    # String-aware scanning: brackets inside "..." strings are ignored.
+    candidates = [i for i in (raw.find("{"), raw.find("[")) if i >= 0]
+    if candidates:
+        idx_s = min(candidates)
+        stack: list[str] = []
+        min_stack: list[str] | None = None
+        last_complete = -1
+        in_str = False
+        esc = False
+        for i in range(idx_s, len(raw)):
+            ch = raw[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
                 continue
+            if ch == '"':
+                in_str = True
+            elif ch in "{[":
+                stack.append(ch)
+            elif ch in "}]":
+                if stack and ((ch == "}" and stack[-1] == "{")
+                              or (ch == "]" and stack[-1] == "[")):
+                    stack.pop()
+                    if min_stack is None or len(stack) < len(min_stack):
+                        min_stack = list(stack)
+                        last_complete = i
+        if last_complete > idx_s and min_stack is not None:
+            seg = raw[idx_s:last_complete + 1]
+            seg += "".join("]" if c == "[" else "}" for c in reversed(min_stack))
+            try:
+                return json.loads(seg)
+            except json.JSONDecodeError:
+                pass
 
-    raise ValueError(f"Failed to parse LLM JSON response: {raw[:200]}...")
+    raise ValueError(
+        f"Failed to parse LLM JSON response ({len(raw)} chars): {raw[:200]}..."
+    )
 
 
 def _call_deepseek(

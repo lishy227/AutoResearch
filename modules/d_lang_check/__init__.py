@@ -176,7 +176,18 @@ def _run_lang_check(
     proj_dir: Path,
     _p: Callable,
 ) -> list[dict]:
-    """语言检查：D_LANG_SERVICE=mock 走 MockService（离线），默认走 DeepSeek。"""
+    """语言检查：D_LANG_SERVICE=mock 走 MockService（离线），默认走 DeepSeek。
+
+    scope=full 时按文件分块逐块检查（行号映射回合并视图）；
+    scope=selection 时单次检查选中文本。
+    """
+    scope = req.get("_meta", {}).get("scope", "selection")
+    focus = req.get("focus", [])
+    intent = req.get("intent", "")
+
+    if scope == "full":
+        return _run_lang_check_full(req, proj_dir, _p, focus, intent)
+
     text, context, focus, intent, scope = _parse_request(req, proj_dir)
 
     if not text or not text.strip():
@@ -245,6 +256,175 @@ def _run_lang_check(
        f"检查完成 — {summary}" if summary else "检查完成 — 未发现问题",
        100)
     return output
+
+
+def _run_lang_check_full(
+    req: dict,
+    proj_dir: Path,
+    _p: Callable,
+    focus: list[str],
+    intent: str,
+) -> list[dict]:
+    """全文语言检查：按文件分块（merge_svc segments 坐标），逐块调 LLM。
+
+    - 每块一个文件正文，块首行号 = 合并视图行号（前端编辑器坐标）
+    - LLM 报块内行号 → 映射回合并视图行号
+    - preamble（\\documentclass 等）不在任何 segment 内，天然不送检
+    - DocGraph 骨架注入 prompt，让检查带结构上下文
+    """
+    chunks = _read_full_chunks(proj_dir)
+    if not chunks:
+        _p("error", "无可用文本（全文模式）", 0)
+        return [{"type": "style", "line": 1,
+                 "message": "无可用文本（全文模式）", "fix": ""}]
+
+    outline_text = _build_outline_text(proj_dir)
+    total = len(chunks)
+    all_issues: list[dict] = []
+    protector = LatexProtector()
+
+    for i, chunk in enumerate(chunks, 1):
+        file = chunk.get("file", "")
+        base = int(chunk.get("start_line", 1))
+        _p("checking",
+           f"检查 {i}/{total}：{file}（{len(chunk['text'])} 字符）…",
+           25 + int((i - 1) / total * 60))
+
+        chunk_intent = intent
+        if outline_text:
+            chunk_intent = (f"论文整体结构：\n{outline_text}\n"
+                            f"当前检查文件：{file}"
+                            + (f"\n用户要求：{intent}" if intent else ""))
+
+        try:
+            output = check_language(
+                chunk["text"], focus=focus or None, intent=chunk_intent,
+            )
+        except Exception as e:
+            logger.error(f"全文检查失败（{file}）: {e}")
+            _p("error", f"检查失败（{file}）: {e}", 0)
+            return [{"type": "style", "line": base,
+                     "message": f"语言检查失败（{file}）: {e}",
+                     "fix": "请检查 .env 中 LLM_API_KEY 配置"}]
+
+        # LaTeX 保护区过滤（块级，行号未映射前执行）
+        try:
+            results = [
+                CheckResult(
+                    type=r.get("type", "style"),
+                    line=r.get("line", 1),
+                    message=r.get("message", ""),
+                    fix=r.get("fix", ""),
+                )
+                for r in output
+            ]
+            filtered = protector.filter(results, chunk["text"])
+            removed = len(results) - len(filtered)
+            if removed > 0:
+                logger.info("过滤了 %d 条 LaTeX 区内误报（%s）", removed, file)
+            output = check_results_to_frontend(filtered)
+        except Exception:
+            pass
+
+        # 行号映射：块内行号 → 合并视图行号
+        for r in output:
+            if r.get("line"):
+                r["line"] = base + int(r["line"]) - 1
+            if file:
+                r["file"] = file
+        all_issues.extend(output)
+
+    all_issues.sort(key=lambda r: r.get("line", 0))
+    type_counts = _count_by_type(all_issues)
+    summary = " · ".join(f"{t}: {c}" for t, c in sorted(type_counts.items()))
+    _p("done",
+       f"全文检查完成（{total} 个文件）— {summary}" if summary
+       else f"全文检查完成（{total} 个文件）— 未发现问题",
+       100)
+    return all_issues
+
+
+def _read_full_chunks(proj_dir: Path, max_chars: int = 3000) -> list[dict]:
+    """全文模式按文件切块，坐标对齐合并视图。
+
+    merge_svc.merge_project 返回 merged_text + segments（每文件字符偏移）。
+    preamble 不在任何 segment 内（天然排除）；行号 = 偏移处换行数 + 1。
+    单文件超过 max_chars 时再按行拆分（防御超长文件）。
+
+    Returns:
+        [{"text", "file", "start_line"}, ...]  start_line 为合并视图行号（1-based）
+    """
+    try:
+        from server.services.merge_svc import merge_project
+        merged = merge_project(proj_dir)
+    except Exception as e:
+        logger.warning(f"merge_project 失败，全文分块降级为空: {e}")
+        return []
+
+    merged_text = merged.get("merged_text", "")
+    if not merged_text:
+        return []
+
+    chunks: list[dict] = []
+    for seg in merged.get("segments", []):
+        text = merged_text[seg["start"]:seg["end"]]
+        if not text.strip():
+            continue
+        start_line = merged_text[: seg["start"]].count("\n") + 1
+        file = seg.get("file", "")
+        for sub in _split_chunk(text, start_line, max_chars):
+            sub["file"] = file
+            chunks.append(sub)
+    return chunks
+
+
+def _split_chunk(text: str, start_line: int, max_chars: int) -> list[dict]:
+    """超长文本按行拆分为 ≤max_chars 的块，每块记录合并视图起始行号。"""
+    if len(text) <= max_chars:
+        return [{"text": text, "start_line": start_line}]
+    lines = text.split("\n")
+    out: list[dict] = []
+    cur: list[str] = []
+    cur_len = 0
+    cur_start = start_line
+    line_no = start_line
+    for line in lines:
+        if cur and cur_len + len(line) + 1 > max_chars:
+            out.append({"text": "\n".join(cur), "start_line": cur_start})
+            cur, cur_len = [], 0
+            cur_start = line_no
+        cur.append(line)
+        cur_len += len(line) + 1
+        line_no += 1
+    if cur:
+        out.append({"text": "\n".join(cur), "start_line": cur_start})
+    return out
+
+
+def _build_outline_text(proj_dir: Path) -> str:
+    """DocGraph 论文骨架文本（节标题树），注入检查 prompt。失败返回空串。"""
+    try:
+        from autolib.latex_parser import LatexParser
+        from autolib.doc_graph import DocGraph
+        from autolib.utils import find_main_tex
+        main = find_main_tex(proj_dir)
+        if not main:
+            return ""
+        parser = LatexParser(str(proj_dir))
+        paper = parser.parse_project(main)
+        graph = DocGraph(paper, [str(proj_dir / "refs.bib")])
+        lines: list[str] = []
+
+        def _walk(nodes, indent=0):
+            for n in nodes:
+                lines.append("  " * indent + f"- {n.title} ({n.char_count} 字符)")
+                _walk(n.children, indent + 1)
+
+        _walk(graph.outline())
+        return "\n".join(lines)
+    except Exception as e:
+        logger.debug(f"DocGraph outline 构建失败（跳过上下文）: {e}")
+        return ""
 
 
 def _run_academize(

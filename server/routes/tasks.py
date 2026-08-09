@@ -69,8 +69,12 @@ async def task_stream(project: str, group: str):
                     await asyncio.sleep(0.1)
                     continue
                 yield f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
-                if data["stage"] in ("done", "error"):
+                if data["stage"] == "done":
                     break
+                # error 事件后不 break：模块内 _p("error") 之后通常还会返回
+                # 兜底结果并以 done 事件推送，前端需要它来渲染结果面板。
+                # 异常分支（_in_thread except）只推 error 不推 done，循环会因
+                # done.is_set() 在队列空时退出，不会死等。
         except asyncio.CancelledError:
             pass
 

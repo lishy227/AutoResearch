@@ -22,6 +22,7 @@ from typing import Optional
 from .llm_service import call_llm, parse_json_response, LLMServiceError
 from .llm_prompts import (
     LANG_CHECK_SYSTEM, LANG_CHECK_USER,
+    LANG_CHECK_SYSTEM_ZH, LANG_CHECK_USER_ZH,
     ACADEMIZE_SYSTEM, ACADEMIZE_USER,
     TITLE_SYSTEM, TITLE_USER,
     ABSTRACT_SYSTEM, ABSTRACT_USER,
@@ -55,6 +56,18 @@ VALID_TITLE_FOCUS = {"method", "conclusion", "question", "concise", "descriptive
 VALID_PARAPHRASE_STYLES = {"academic", "concise", "fluent", "balanced"}
 RISK_LEVELS = {"high", "medium", "low"}
 
+
+def detect_text_language(text: str) -> str:
+    """检测文本主要语言：返回 "zh"（中文）或 "en"（英文）。
+
+    启发式：CJK 统一表意文字（U+4E00–U+9FFF）字符占比 >= 30% 视为中文。
+    中英混排论文通常中文占比 > 50%；纯英文论文几乎不含 CJK 字符。
+    """
+    if not text or not text.strip():
+        return "en"
+    cjk = sum(1 for ch in text if "\u4e00" <= ch <= "\u9fff")
+    return "zh" if cjk / max(1, len(text)) >= 0.3 else "en"
+
 # ═══════════════════════════════════════════════════════════════
 # 1. Language Check
 # ═══════════════════════════════════════════════════════════════
@@ -78,14 +91,31 @@ def check_language(
         return []
 
     dims = ", ".join(focus) if focus else "grammar, spelling, tense, style, logic, punctuation"
-    user_prompt = LANG_CHECK_USER.format(
-        text=text, focus=dims, intent=intent or "thorough academic language check"
+
+    # 语言自动识别：中文文本走中文提示词，英文走英文提示词
+    lang = detect_text_language(text)
+    if lang == "zh":
+        system_prompt, user_tpl = LANG_CHECK_SYSTEM_ZH, LANG_CHECK_USER_ZH
+        default_intent = "全面学术语言检查"
+    else:
+        system_prompt, user_tpl = LANG_CHECK_SYSTEM, LANG_CHECK_USER
+        default_intent = "thorough academic language check"
+    user_prompt = user_tpl.format(
+        text=text, focus=dims, intent=intent or default_intent
     )
 
-    logger.info("Language check: %d chars, focus=%s", len(text), dims)
-    raw = call_llm(LANG_CHECK_SYSTEM, user_prompt, temperature=0.1, json_mode=False)
+    logger.info("Language check: %d chars, lang=%s, focus=%s", len(text), lang, dims)
+    raw = call_llm(
+        system_prompt, user_prompt,
+        temperature=0.1, json_mode=True, max_tokens=8192,
+    )
     logger.info("LLM raw response (%d chars): %s", len(raw), raw[:300])
-    data = parse_json_response(raw)
+    try:
+        data = parse_json_response(raw)
+    except ValueError:
+        # 解析失败时保留完整原文，便于诊断截断/格式问题
+        logger.error("LLM JSON parse failed; full raw response (%d chars):\n%s", len(raw), raw)
+        raise
     logger.info("LLM parsed: type=%s, keys=%s",
                 type(data).__name__,
                 list(data.keys())[:10] if isinstance(data, dict) else "N/A")
@@ -108,6 +138,7 @@ def check_language(
     results = []
     for item in items:
         sug = Suggestion(
+            line=int(item.get("line", 0) or 0),
             start=int(item.get("start", 0)),
             end=int(item.get("end", 0)),
             original=item.get("original", ""),
