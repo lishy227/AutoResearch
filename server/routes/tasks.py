@@ -20,7 +20,6 @@ from server import TASKS_DIR, check_project
 router = APIRouter()
 
 GROUP_MODULE = {
-    "B": "modules.b_agent",
     "C": "modules.c_polish",
     "D": "modules.d_lang_check",
     "E": "modules.e_workflow",

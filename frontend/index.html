@@ -168,20 +168,7 @@
   .btn-cancel:hover { background: #4b5563; color: #e0e0e0; }
   #request-modal .hint { font-size: 11px; color: #666; margin-top: 4px; }
   
-  /* ── B 组模式选择模态 ── */
-  #mode-picker-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000cc; z-index: 1002; justify-content: center; align-items: center; }
-  #mode-picker-modal.show { display: flex; }
-  #mode-picker-modal .modal-box { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; max-height: 85vh; }
-  #mode-picker-modal .modal-header { padding: 14px 16px; border-bottom: 1px solid #0f3460; display: flex; justify-content: space-between; align-items: center; }
-  #mode-picker-modal .modal-header h3 { font-size: 16px; }
-  #mode-picker-modal .modal-close { background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
-  #mode-picker-modal .modal-close:hover { color: #e94560; }
-  #mode-picker-modal .modal-body { padding: 16px; }
-  #mode-picker-modal .modal-body button small { display: block; margin-top: 4px; }
-  .btn-danger { color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-danger:hover { filter: brightness(1.3); }
-  .btn-primary { color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-primary:hover { filter: brightness(1.3); }
+
   
   /* ── 进度条 ── */
   #progress-wrap { display: none; padding: 12px 0; }
@@ -740,7 +727,6 @@ async function selectProject(name) {
   await loadFileTree();
   // 刷新历史计数
   refreshHistoryCount();
-  loadBCheckpoint();
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1057,7 +1043,6 @@ function getSelectedLineRange() {
 // ═══════════════════════════════════════════════════════════
 let reqGroup = null;     // 'B' | 'C' | 'D' | 'E'
 
-function runGenerate() { openRequestModal('B'); }
 function runPolish()   { openRequestModal('C'); }
 function runCheck()    { openRequestModal('D'); }
 function runWorkflow() { openRequestModal('E'); }
@@ -1070,7 +1055,7 @@ function openRequestModal(group) {
   const bodyEl = document.getElementById('req-body');
   
   const titles = {
-    'B': '🔮 B 组 — 生成初稿', 'C': '✨ C 组 — 润色',
+    'C': '✨ C 组 — 润色',
     'D': '🔍 D 组 — 语言检查', 'E': '⚙️ E 组 — 工作流'
   };
   titleEl.textContent = titles[group] || '';
@@ -1084,8 +1069,6 @@ function openRequestModal(group) {
       const tabs = bodyEl.querySelectorAll('.scope-tab');
       tabs.forEach(t => t.addEventListener('click', () => switchScope(group, t.dataset.scope)));
     }, 0);
-  } else if (group === 'B') {
-    bodyEl.innerHTML = renderBDialog();
   } else if (group === 'E') {
     bodyEl.innerHTML = renderEDialog();
   }
@@ -1197,28 +1180,6 @@ function switchScope(group, scope) {
   window._reqScope = scope;
 }
 
-function renderBDialog() {
-  return `
-    <label>论文主题 <span style="color:#e94560">*</span></label>
-    <input type="text" id="req-topic" placeholder="如: 基于上下文感知的多智能体论文写作框架" />
-    
-    <label>大纲结构 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <textarea id="req-outline" rows="4" placeholder="1. Introduction&#10;2. Related Work&#10;3. Methodology&#10;4. Experiments&#10;5. Conclusion"></textarea>
-    
-    <label>文献检索关键词 <span style="color:#666;font-weight:400">(可选，逗号分隔)</span></label>
-    <input type="text" id="req-ref-domains" placeholder="large language models, multi-agent systems" />
-    
-    <label>期望引用数量</label>
-    <input type="number" id="req-ref-count" value="15" min="1" max="50" />
-    
-    <label>格式与约束 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <input type="text" id="req-constraints" placeholder="如: IEEE 格式，英文，正文不超过 8 页" />
-    
-    <label>补充意图 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <textarea id="req-intent" rows="2" placeholder="如: 重点突出模块化 Agent 设计"></textarea>
-  `;
-}
-
 function renderEDialog() {
   return `
     <label>当前阶段 <span style="color:#e94560">*</span></label>
@@ -1251,9 +1212,7 @@ async function submitRequest() {
   closeRequestModal();
   
   try {
-    if (g === 'B') {
-      await submitB(proj);
-    } else if (g === 'C') {
+    if (g === 'C') {
       await submitC(proj);
     } else if (g === 'D') {
       await submitD(proj);
@@ -1266,109 +1225,7 @@ async function submitRequest() {
   }
 }
 
-let _modePickerResolve = null;
 
-function showModePicker(existingFiles) {
-  // 如果已有未关闭的，先 resolve
-  if (_modePickerResolve) {
-    _modePickerResolve('append');
-    _modePickerResolve = null;
-  }
-  
-  return new Promise((resolve) => {
-    _modePickerResolve = resolve;
-    const modal = document.getElementById('mode-picker-modal');
-    const msg = document.getElementById('mode-picker-msg');
-    msg.textContent = `项目已有 ${existingFiles.length} 个文件（${existingFiles.slice(0, 3).join(', ')}${existingFiles.length > 3 ? '...' : ''}）`;
-    
-    const appendBtn = document.getElementById('mode-btn-append');
-    const overwriteBtn = document.getElementById('mode-btn-overwrite');
-    
-    const handler = (choice) => {
-      cleanup();
-      resolve(choice);
-    };
-    
-    const cleanup = () => {
-      modal.classList.remove('show');
-      appendBtn.removeEventListener('click', onAppend);
-      overwriteBtn.removeEventListener('click', onOverwrite);
-      _modePickerResolve = null;
-    };
-    
-    const onAppend = () => handler('append');
-    const onOverwrite = () => handler('overwrite');
-    
-    appendBtn.addEventListener('click', onAppend);
-    overwriteBtn.addEventListener('click', onOverwrite);
-    
-    modal.classList.add('show');
-  });
-}
-
-function closeModePicker() {
-  if (_modePickerResolve) {
-    _modePickerResolve('append');  // ESC 关闭默认走安全模式
-    _modePickerResolve = null;
-  }
-  document.getElementById('mode-picker-modal').classList.remove('show');
-}
-
-async function submitB(proj) {
-  const topic = document.getElementById('req-topic')?.value?.trim();
-  if (!topic) { setStatus('⚠ 论文主题不能为空', true); return; }
-  
-  // 先检测项目是否已有 .tex 文件
-  setStatus('⏳ 检查项目状态…');
-  let mode = 'append';
-  try {
-    const res = await fetch(`${API}/papers/${proj}/tree`);
-    const nodes = await res.json();
-    const existingFiles = [];
-    function walk(ns) {
-      for (const n of ns) {
-        if (n.type === 'file' && (n.name.endsWith('.tex') || n.name.endsWith('.bib'))) {
-          existingFiles.push(n.name);
-        }
-        if (n.children) walk(n.children);
-      }
-    }
-    walk(nodes);
-    
-    if (existingFiles.length > 0) {
-      mode = await showModePicker(existingFiles);
-    }
-  } catch (_) {
-    // 无法获取文件树 → 默认 append
-  }
-  
-  const body = {
-    project: proj,
-    topic,
-    outline: document.getElementById('req-outline')?.value || '',
-    ref_domains: (document.getElementById('req-ref-domains')?.value || '')
-      .split(',').map(s => s.trim()).filter(Boolean),
-    ref_count: parseInt(document.getElementById('req-ref-count')?.value) || 15,
-    constraints: document.getElementById('req-constraints')?.value || '',
-    intent: document.getElementById('req-intent')?.value || '',
-    mode,
-  };
-  
-  // 1. 提交请求到后端
-  setStatus('⏳ 提交请求…');
-  try {
-    await fetch(`${API}/papers/${proj}/generate`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch (e) {
-    setStatus('❌ 提交失败', true);
-    return;
-  }
-  
-  // 2. 连接 SSE 获取进度
-  startSSE(proj, 'B', handleBTaskDone);
-}
 
 async function handleBTaskDone(data) {
   if (data.stage !== 'done') return;
@@ -1387,20 +1244,6 @@ async function handleBTaskDone(data) {
     state.activeFile = result.files[0];
     await loadFile(state.activeFile);
     await loadFileTree();
-  }
-}
-
-async function loadBCheckpoint() {
-  if (!state.activeProject) return;
-  try {
-    const res = await fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/B/checkpoint`);
-    if (!res.ok) return;
-    const data = await res.json();
-    if (data.actionable && data.checkpoint) {
-      renderBCheckpoint({status:data.status, run_id:data.run_id, stage:data.stage, checkpoint:data.checkpoint});
-    }
-  } catch (_) {
-    // A project without a previous B run has no checkpoint.
   }
 }
 
@@ -1707,9 +1550,7 @@ function renderEResult(d) {
 // ── 键盘 ESC 关闭请求面板 ──
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (document.getElementById('mode-picker-modal')?.classList.contains('show')) {
-      closeModePicker();
-    } else if (document.getElementById('request-modal').classList.contains('show')) {
+    if (document.getElementById('request-modal').classList.contains('show')) {
       closeRequestModal();
     }
   }
@@ -3292,22 +3133,6 @@ setTimeout(addProtocolLink, 1000);
 </div>
 
 <!-- ── B 组模式选择模态 ── -->
-<div id="mode-picker-modal">
-  <div class="modal-box" style="max-width:420px">
-    <div class="modal-header">
-      <h3 id="mode-picker-title">⚙️ 选择生成模式</h3>
-      <button class="modal-close" onclick="closeModePicker()">✕</button>
-    </div>
-    <div class="modal-body">
-      <p id="mode-picker-msg" style="color:#e0e0e0;margin-bottom:16px"></p>
-      <div style="display:flex;gap:12px">
-        <button class="btn-primary" id="mode-btn-append" style="flex:1;background:#1a3a4a">📎 追加 (append)<br><small style="color:#888">保留已有文件，追加新内容</small></button>
-        <button class="btn-danger" id="mode-btn-overwrite" style="flex:1;background:#5c1a1a">🗑️ 覆盖 (overwrite)<br><small style="color:#a88">清空旧文件后重建</small></button>
-      </div>
-    </div>
-  </div>
-</div>
-
 <!-- ── B-Agent Pipeline 设置模态 ── -->
 <div id="bp-modal">
   <div class="modal-box">

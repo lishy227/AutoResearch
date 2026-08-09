@@ -89,8 +89,8 @@ ThreadPoolExecutor(max_workers=3) 并发逐块调 DeepSeek
 | `compile.py` | `POST /api/compile/{name}` | xelatex 编译 PDF |
 | | `GET /api/compile/{name}/pdf` | 获取 PDF |
 | `formula.py` | `POST /api/formula/...` | 公式识别（SimpleTex/Mathpix） |
-| `request.py` | `POST /api/request/...` | B/C/D/E 请求文件（request.json）写入 |
-| `tasks.py` | SSE | 任务执行流式通道（done 事件带 result 才结束流） |
+| `request.py` | `POST /api/request/...` | C/D/E 请求文件（request.json）写入（备用入口，前端走 edit/preview 与 /api/b/*） |
+| `tasks.py` | SSE | C/D/E 任务执行流式通道（done 事件带 result 才结束流） |
 | `git.py` | `GET /api/git/...` | Git 版本管理（log/diff/revert） |
 
 ### server/services — 后端服务

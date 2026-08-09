@@ -1,6 +1,7 @@
 """B 组模型无关论文技能流水线。
 
-同步兼容入口 ``run`` 供现有任务路由使用；模型/宿主也可以直接调用 ``run_async``。
+推荐使用 ``run_async``（asyncio 原生，供 /api/b/* run API 与 b_run_svc 使用）；
+``run`` 为同步兼容入口（当前无调用方，保留给脚本/测试用）。
 """
 
 from __future__ import annotations

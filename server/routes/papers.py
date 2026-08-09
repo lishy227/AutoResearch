@@ -8,7 +8,6 @@ from pathlib import Path
 import asyncio
 
 from server import TASKS_DIR, check_project
-from server.services.request_svc import write_request
 from server.services.git_svc import git_commit
 
 router = APIRouter()
@@ -31,22 +30,6 @@ class FileContent(BaseModel):
 
 class WriteFile(BaseModel):
     content: str
-
-
-class GenerateRequest(BaseModel):
-    topic: str
-    outline: str = ""
-    ref_domains: list[str] = []
-    ref_count: int = 10
-    constraints: str = ""
-    intent: str = ""
-    mode: str = "append"
-
-
-class GenerateResult(BaseModel):
-    status: str
-    files: list[str] = []
-    message: str = ""
 
 
 class MergedDoc(BaseModel):
@@ -120,30 +103,6 @@ async def write_file(paper_name: str, path: str, body: WriteFile):
     fp.write_text(body.content, encoding="utf-8")
     git_commit(TASKS_DIR / paper_name, f"edit: {path}")
     return {"written": str(fp)}
-
-
-# ═══════════════════════════════════════════════════════════
-# B 组生成
-# ═══════════════════════════════════════════════════════════
-
-@router.post("/{paper_name}/generate", response_model=GenerateResult)
-async def generate_draft(paper_name: str, body: GenerateRequest):
-    """写入 request.json，立即返回。进度通过 GET /api/tasks/{name}/B/stream。"""
-    check_project(paper_name)
-    write_request(
-        project=paper_name,
-        group="B",
-        user_fields={
-            "topic": body.topic,
-            "outline": body.outline,
-            "ref_domains": body.ref_domains,
-            "ref_count": body.ref_count,
-            "constraints": body.constraints,
-            "intent": body.intent,
-            "mode": body.mode,
-        },
-    )
-    return GenerateResult(status="queued", message="通过 SSE 端点获取进度")
 
 
 # ═══════════════════════════════════════════════════════════
