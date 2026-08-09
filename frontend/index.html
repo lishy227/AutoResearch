@@ -2379,8 +2379,12 @@ function startSSE(project, group, onDone, runId = null) {
     if (d.stage === 'done') {
       bar.classList.add('done');
       log.innerHTML += `<div class="progress-log-item done">✅ ${d.message}</div>`;
-      finishSSE();
-      if (onDone) onDone(d);
+      // 模块内 _p("done") 无 result，只是进度信息；真正的 done 携带 result。
+      // 只有带 result 的 done 才结束连接并渲染结果面板。
+      if (d.result !== undefined) {
+        finishSSE();
+        if (onDone) onDone(d);
+      }
     } else if (d.stage === 'error') {
       bar.classList.add('error');
       log.innerHTML += `<div class="progress-log-item" style="color:#f87171">❌ ${d.message}</div>`;

@@ -70,7 +70,12 @@ async def task_stream(project: str, group: str):
                     continue
                 yield f"data: {json.dumps(data, ensure_ascii=False)}\n\n"
                 if data["stage"] == "done":
-                    break
+                    # 模块内 _p("done") 只是进度信息（无 result），真正的 done
+                    # 由本函数在 run_fn 返回后推送（带 result）。只有带 result
+                    # 的 done 才结束流，否则继续消费队列。
+                    if "result" in data:
+                        break
+                    continue
                 # error 事件后不 break：模块内 _p("error") 之后通常还会返回
                 # 兜底结果并以 done 事件推送，前端需要它来渲染结果面板。
                 # 异常分支（_in_thread except）只推 error 不推 done，循环会因
