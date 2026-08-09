@@ -146,12 +146,13 @@ pip install pytest
 pytest tests/ -q
 ```
 
-覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、B 组管线集成。
+覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置。当前 **97 用例全绿**。
 
 ## 已知限制
 
 - C 组润色为 stub，待实现（可接 SkillExecutor polishing）
 - D 组默认走 DeepSeek（.env 配 LLM_API_KEY）；`D_LANG_SERVICE=mock` 可切离线模式
+- ⚠️ DeepSeek 坑：`response_format=json_object` 要求 prompt 中必须含英文 "json" 字样，否则 400（llm_service 已代码层兑底，自动追加 JSON 指令）
 - E 组 SkillRegistry 注册 17 个 skill，但项目内只内嵌 4 个实体（polishing/reviewer/citation/academic-search）
 - structural 策略在复杂 Section 重组场景可能不够精确
 - 合并视图的 SOURCE 标记区域不可编辑（~35 字符分隔符）
