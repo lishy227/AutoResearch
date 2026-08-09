@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import logging
 import threading
 from pathlib import Path
 from typing import Any
@@ -62,8 +63,17 @@ class BRunCoordinator:
             return True
 
     def _complete(self, key, task: asyncio.Task) -> None:
-        if not task.cancelled():
-            task.exception()
+        if task.cancelled():
+            self._cleanup_signal(*key)
+            self._discard(key)
+            return
+        exc = task.exception()
+        if exc is not None:
+            # 异常已在 _execute 内转为 FAILED 状态 + run_execution_error 事件，
+            # 这里只记录日志，避免静默吞掉
+            logging.getLogger("autoresearch.b_run").warning(
+                "B run %s 执行失败: %s", key, exc,
+            )
         self._cleanup_signal(*key)
         self._discard(key)
 

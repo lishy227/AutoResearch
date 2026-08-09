@@ -96,7 +96,9 @@ def _safe_path(paper_name: str, path: str) -> Path:
     """校验路径安全，防止 ../ 越界攻击。"""
     base = (TASKS_DIR / paper_name).resolve()
     target = (base / path).resolve()
-    if not str(target).startswith(str(base)):
+    try:
+        target.relative_to(base)
+    except ValueError:
         raise HTTPException(403, "路径越界")
     return target
 
