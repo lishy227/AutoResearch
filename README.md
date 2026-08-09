@@ -5,7 +5,7 @@ AI 驱动的学术论文协作写作平台。基于 LaTeX，通过解析器提�
 ## 架构
 
 ```
-autolib/          ← 核心引擎（LaTeX 解析、知识图谱、nature-skills 封装）
+autolib/          ← 核心引擎（LaTeX 解析、知识图谱、纯文本剥离、nature-skills 封装）
 modules/          ← AI 处理模块（B/C/D/E 组，各自实现）
 server/           ← FastAPI 后端（路由 + 服务）
 frontend/         ← Web 编辑器（单 HTML 文件）
@@ -19,7 +19,7 @@ cache/            ← 论文 PDF 缓存
 pip install -r requirements.txt
 # 配置 .env（从 .env.example 复制）：
 #   SIMPLETEX_TOKEN       公式识别
-#   LLM_API_KEY/BASE_URL  B 组流水线 LLM（如 DeepSeek）
+#   LLM_API_KEY/BASE_URL  B/D 组 LLM（如 DeepSeek）
 uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
@@ -35,11 +35,11 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 | `latex_parser.py` | LaTeX 结构化解析。从 `.tex` 源码提取 Section 树、label、cite、ref，支持多文件项目（`\input`/`\include` 递归），带容错和行号定位。依赖 `pylatexenc` 做 AST 分析。 |
 | `doc_graph.py` | 文档知识图谱，**读 + 写统一接口**。读：cite key → BibTeX 元数据、label → 反向引用、兄弟节导航、光标定位、论文骨架轮廓（O(1) 查询，不依赖 AI）。写：`update_section` / `create_section` / `delete_section` / `sync_project`（最终一致性守卫：main.tex `\input` 列表 ≡ sections/ 实际文件，删孤儿）。 |
 | `project_sync.py` | `sync_main_tex()` — main.tex 与 sections/ 的一致性同步，`DocGraph.sync_project()` 的内部实现。 |
+| `tex_text.py` | **LaTeX → 纯文本逐行剥离器**（纯函数，无文件 IO）。去格式化保留文本：公式/引用/注释/LaTeX 命令删除，节标题/表格内容/算法中文注释保留，LaTeX 转义字符（`\%` 等）还原。**输出行数与输入 1:1 对齐**（行号零映射成本）。供 D 组检查等消费方使用，LLM 物理上接触不到 LaTeX 命令。 |
 | `context_svc.py` | 上下文格式化服务（位于 `server/services/`）。分层组装（L1 当前段落 / L2 结构上下文 / L3 引用摘要 / L4 风格采样 / L5 论文骨架），带 token 预算控制。 |
 | `nature_skills/` | **SkillExecutor 封装层**。把 nature-skills（polishing/reviewer/citation/academic-search 4 个核心 skill）封装为可编程 API：loader 解析 SKILL.md+manifest.yaml → resolver 轴值检测+碎片选择 → context_builder 注入 DocGraph 论文上下文 → 组装最终 prompt。只拼 prompt，不调 LLM、不写文件。 |
 | `paper_cache.py` | 论文 PDF 缓存管理器。文件系统-based，进程内单例。 |
 | `arxiv_downloader.py` | ArXiv 论文下载器。给定 ID → 下载 PDF → 缓存。 |
-| `tex_text.py` | **LaTeX → 纯文本逐行剥离器**。去格式化保留文本（公式/引用/注释删除，节标题/表格/算法中文保留），输出行数与输入 1:1 对齐，供 D 组检查等消费方使用，LLM 不接触 LaTeX 命令。 |
 
 ### modules — AI 处理模块
 
@@ -49,8 +49,30 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 |---|---|---|
 | `b_agent` | ✅ 完整实现 | **论文生成 Agent 流水线**。六层架构：Intake（入口模式判断）→ StateMachine（14 个 Stage 状态机，暂停/恢复/重试/人工检查点）→ SkillRuntime（15 个内置 skill：clarify-research-question / plan-literature-search / search-literature / verify-sources / synthesize-evidence / plan-paper / write-sections / audit-integrity / review-paper / plan-revision / revise-paper / rereview-paper / final-audit / handoff-to-c / render-figures）→ Scheduler → LLM Provider（OpenAI 兼容，默认 DeepSeek）→ 校验器（确定性代码层校验，不依赖 prompt）。文献检索走 OpenAlex + Crossref，带缓存与 provenance 追踪。修订写回走 DocGraph。 |
 | `c_polish` | ⬜ stub | 润色引擎（academic / concise / fluent）。接口就绪，逻辑待实现（可接 SkillExecutor 的 polishing skill）。 |
-| `d_lang_check` | ✅ 已实现（DeepSeek 驱动） | 学术语言工具箱：语言检查 / Academizer 学术风格转换 / 标题 & 摘要生成 / 5 维段落改写 / 引用完整性审计，6 大能力全部由 DeepSeek LLM 驱动（capabilities + llm_service + llm_prompts），LaTeX 拆装保护，`D_LANG_SERVICE=mock` 离线模式。全文检查按文件分块（merge_svc segments 坐标，行号映射回合并视图，preamble 不送检）+ 中/英语言自动识别切提示词 + LaTeX 剥离（tex_text 去格式化，行号 1:1，公式/引用/LaTeX 命令不送检） |
+| `d_lang_check` | ✅ 已实现（DeepSeek 驱动） | 学术语言工具箱：语言检查 / Academizer 学术风格转换 / 标题 & 摘要生成 / 5 维段落改写 / 引用完整性审计，6 大能力全部由 DeepSeek LLM 驱动（capabilities + llm_service + llm_prompts），`D_LANG_SERVICE=mock` 离线模式。**全文检查**：按文件分块（merge_svc segments 坐标）→ tex_text 剥离 → 中/英语言自动识别切提示词 → 线程池并发检查（max_workers=3）→ 行号映射回合并视图 → 按行号排序合并。preamble 不送检，公式/引用/LaTeX 命令不送检。详见下文「D 组全文检查数据流」。 |
 | `e_workflow` | ✅ 已实现 | 工作流状态机（idle → draft_done → polish_done → check_done → ready）+ SkillRegistry（17 个 nature-skill 元数据注册）+ **6 道质量 Gate**（G1 引用核验 / G2 数据完整性 / G3 逻辑一致性 / G4 过度声称 / G5 格式合规 / G6 隐私审查，正则扫描 .tex 真实执行）+ WorkflowEngine 编排。 |
+
+### D 组全文检查数据流
+
+语言检查是行/句级独立任务，块间零依赖，因此设计为「分块 + 剥离 + 并发」：
+
+```
+tasks/{project}/ 多文件 LaTeX
+  ↓ merge_svc.merge_project()（唯一文件接口）
+按文件切块（segments 字符偏移 → 合并视图行号；preamble 天然排除）
+  ↓ autolib.tex_text.latex_to_text()（纯函数，行号 1:1）
+纯文本（公式/引用/注释/LaTeX 命令已剥离，节标题/表格/算法中文保留）
+  ↓ detect_text_language()：CJK ≥ 30% → 中文提示词，否则英文提示词
+ThreadPoolExecutor(max_workers=3) 并发逐块调 DeepSeek
+  ↓ 每块：LLM 报块内行号 → 合并视图行号 = 块起始行 + line - 1
+结果按行号排序合并 → SSE done 事件携带全部 result 返回前端
+```
+
+**可靠性设计**（踩坑沉淀）：
+- **JSON 容错链**：markdown fence → 尾逗号 → 非法转义（`\%` 等 LaTeX 残留）→ 截断恢复（栈最短闭合处截断 + 补括号）。响应被 max_tokens 截断或含非法字符都能尽量救回
+- **单块失败容错**：并发下某文件失败不中断整体，错误条目 + 其余块结果都返回
+- **SSE done 语义**：模块内 `_p("done")` 仅进度信息（无 result），真正的 done 由 tasks.py 携带 result 推送；前端只在 `result !== undefined` 时渲染结果面板
+- **中文提示词**含中英混排政策（公式/表格/算法/专有名词保持英文不检查；英文段落按英文规范检查；忽略换行排版特征；确认无问题不输出条目）
 
 ### server — API 层
 
@@ -68,7 +90,7 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 | | `GET /api/compile/{name}/pdf` | 获取 PDF |
 | `formula.py` | `POST /api/formula/...` | 公式识别（SimpleTex/Mathpix） |
 | `request.py` | `POST /api/request/...` | B/C/D/E 请求文件（request.json）写入 |
-| `tasks.py` | SSE | 任务执行流式通道 |
+| `tasks.py` | SSE | 任务执行流式通道（done 事件带 result 才结束流） |
 | `git.py` | `GET /api/git/...` | Git 版本管理（log/diff/revert） |
 
 ### server/services — 后端服务
@@ -122,6 +144,10 @@ tasks/my-paper/
     └── runs/run-<ts>/    # 每轮运行的 artifacts / events / model_calls / prompts / paper_files
 ```
 
+内置测试项目：
+- `tasks/cn-test-paper/` — 中文 LaTeX 测试项目（5 章节含公式/表格/算法/BibTeX），B 组真实 run 产物所在地
+- `tasks/d-test-paper/` — **D 组检验项目**：主题「基于深度学习的农作物病虫害识别」，intro/method/experiments 埋入 11 类语法问题（错别字/口语化/的-地/半角标点/混排空格/过度声称/冗余/英文主谓不一致/时态混用/术语不一致/语病），用于检验语言检查检出率
+
 ## 工作流
 
 ```
@@ -147,13 +173,16 @@ pip install pytest
 pytest tests/ -q
 ```
 
-覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置、D 组全文分块/行号映射/语言识别。当前 **139 用例全绿**。
+覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性。当前 **141 用例全绿**。
 
 ## 已知限制
 
 - C 组润色为 stub，待实现（可接 SkillExecutor polishing）
-- D 组默认走 DeepSeek（.env 配 LLM_API_KEY）；`D_LANG_SERVICE=mock` 可切离线模式
+- D 组默认走 DeepSeek（.env 配 LLM_API_KEY）；`D_LANG_SERVICE=mock` 可切离线模式（mock 仅覆盖选区检查，全文检查走 LLM）
+- D 组并发（max_workers=3）下**术语一致性**（跨块维度）检查变弱 —— 已知可接受牺牲
+- tex_text 剥离公式后，依赖公式变量的句子可能被报"成分残缺"（如"其中$K$为类别总数"→"其中为类别总数"）—— 剥离副作用的假阳性
 - ⚠️ DeepSeek 坑：`response_format=json_object` 要求 prompt 中必须含英文 "json" 字样，否则 400（llm_service 已代码层兑底，自动追加 JSON 指令）
+- ⚠️ uvicorn `--reload` 在 Windows 上可能不检测代码变更 —— 改代码后如未生效请手动重启
 - E 组 SkillRegistry 注册 17 个 skill，但项目内只内嵌 4 个实体（polishing/reviewer/citation/academic-search）
 - structural 策略在复杂 Section 重组场景可能不够精确
 - 合并视图的 SOURCE 标记区域不可编辑（~35 字符分隔符）
