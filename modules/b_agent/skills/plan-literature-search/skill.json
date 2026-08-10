@@ -1,0 +1,14 @@
+{
+  "id": "plan-literature-search",
+  "version": "1.0.0",
+  "description": "根据研究简报生成可复现的学术数据库检索计划",
+  "stage": "EVIDENCE_COLLECTION",
+  "agent_role": "search_strategist",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write"],
+  "dependencies": ["clarify-research-question"],
+  "validators": ["literature-search-plan-quality"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "literature_search_plan"
+}

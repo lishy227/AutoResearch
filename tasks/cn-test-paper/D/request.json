@@ -1,0 +1,17 @@
+{
+  "_meta": {
+    "task": "lang_check",
+    "project": "cn-test-paper",
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\cn-test-paper",
+    "created_at": "2026-08-09T14:02:28Z",
+    "scope": "full"
+  },
+  "selection": null,
+  "context": "# 论文结构\n- 引言 (823 字符) [id=sec:intro]\n- 相关工作 (1,182 字符) [id=sec:related]\n  - 基于CNN的图像分类方法 (353 字符) [id=subsec:cnn]\n  - 基于Transformer的图像分类方法 (456 字符) [id=subsec:vit]\n  - 深度学习在医疗影像中的应用 (304 字符) [id=subsec:medical]\n- 方法 (1,343 字符) [id=sec:method]\n  - 问题定义 (215 字符) [id=subsec:problem]\n  - ResNet架构分析 (523 字符) [id=subsec:resnet]\n  - Swin Transformer架构分析 (546 字符) [id=subsec:swin]\n- 实验与分析 (1,744 字符) [id=sec:experiments]\n  - 实验设置 (285 字符) [id=subsec:setup]\n  - ImageNet分类结果 (782 字符) [id=subsec:imagenet]\n  - 医疗影像分类结果 (456 字符) [id=subsec:medical_results]\n  - 消融实验 (160 字符) [id=subsec:ablation]\n- 结论与展望 (657 字符) [id=sec:conclusion]\n\n# 论文论证结构 (argument.md)\n\n# 论文论证结构\n\n> 本文是一篇基于深度学习的图像分类方法综述+实验论文，\n> 旨在为医疗影像辅助诊断系统的模型选型提供技术参考。\n\n## 核心论点\n\n从 CNN 到 Transformer 的演进路径中，Swin Transformer 凭借层级式特征表示和局部窗口注意力机制，\n在自然图像和医疗影像两类场景下均取得了最优的分类性能。\n\n## 论证流程\n\n### 1. 问题背景（引言）\n- 图像分类是 CV 核心任务，深度学习带来了革命性提升\n- CNN 架构从 AlexNet 演进到 EfficientNet\n- Transformer 架构从 ViT 演进到 Swin Transformer\n- 医疗影像领域需要高精度的分类模型\n- → 需要一个系统的方法对比来指导选型\n\n### 2. 相关工作（相关工作）\n- CNN 方法综述（ResNet / DenseNet / EfficientNet）\n- Transformer 方法综述（ViT / Swin Transformer）\n- 医疗影像深度学习应用综述（CheXNet / CXRD）\n- → CNN 和 Transformer 各有优势，需要实验验证\n\n### 3. 技术分析（方法）\n- 问题形式化定义 + 损失函数\n- ResNet 残差块原理 + 网络结构表\n- Swin Transformer 算法流程 + 复杂度分析\n- → 两种架构的技术路线不同，适合不同场景\n\n### 4. 实验验证（实验与分析）\n- ImageNet 上 8 种模型对比（CNN 全面领先→Transformer 反超的实证）\n- ChestX-ray14 上 6 种模型对比（Transformer 在小数据场景的表现）\n- 消融实验证明移动窗口策略的有效性\n- → Swin Transformer 综合最优\n\n### 5. 总结（结论与展望）\n- 主要贡献总结\n- 局限性分析（临床评估缺失、自监督方法未探索、可解释性不足）\n- 未来工作方向\n\n## 论证关系\n- sec:intro → sec:related : \"下面从 CNN、Transformer 和医疗应用三个方面梳理相关工作\"\n- sec:related → sec:method : \"基于上述分析，我们对两种主流架构进行技术剖析\"\n- sec:method → sec:experiments : \"为验证上述方法的有效性，我们设计了以下实验\"\n- sec:experiments → sec:conclusion : \"综合实验结果，可以得出以下结论\"\n\n## 风格锚点\n- 中文为主，英文术语首次出现时附原文\n- 公式引用格式：式(1)、式(2)\n- 图表引用格式：表1、图2\n- 偏正式书面风格，避免口语化表达\n- 数据对比用表格呈现，结论用项目列表归纳",
+  "focus": [
+    "grammar",
+    "spelling",
+    "tense"
+  ],
+  "intent": ""
+}

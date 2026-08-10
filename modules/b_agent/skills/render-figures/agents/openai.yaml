@@ -1,0 +1,4 @@
+interface:
+  display_name: "Render Figures"
+  short_description: "Plan grounded publication figures for deterministic rendering"
+  default_prompt: "Use $render-figures to turn approved figure plans and grounded data into safe declarative plot specifications."

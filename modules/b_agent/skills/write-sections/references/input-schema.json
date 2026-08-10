@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+  "required": ["paper_plan", "document_section_ids", "claims", "citation_keys", "bibliography", "experiment_results", "figure_specs", "latex_template"],
+  "properties": {
+    "paper_plan": {"type": "object", "required": ["title", "sections"]},
+    "document_section_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "claims": {"type": "array", "items": {"type": "object", "required": ["claim_id"]}},
+    "citation_keys": {"type": "object", "additionalProperties": {"type": "string"}},
+    "bibliography": {"type": "array", "items": {"type": "object", "required": ["source_id", "title", "authors", "year", "verification_status", "relevance_score"]}},
+    "experiment_results": {"type": "array", "items": {"type": "object", "required": ["experiment_id"]}},
+    "figure_specs": {"type": "object", "required": ["figures", "skipped_figures"]},
+    "language": {"type": "string"},
+    "draft_revision": {
+      "type": "object",
+      "required": ["attempt", "validation_feedback", "previous_sections"],
+      "properties": {
+        "attempt": {"type": "integer", "minimum": 2},
+        "validation_feedback": {"type": "array", "items": {"type": "string"}},
+        "previous_sections": {"type": "array", "items": {"type": "object"}}
+      },
+      "additionalProperties": false
+    },
+    "latex_template": {"type": "string", "minLength": 10},
+    "academic_retrieval_provenance": {"type": "object"}
+  }, "additionalProperties": false
+}

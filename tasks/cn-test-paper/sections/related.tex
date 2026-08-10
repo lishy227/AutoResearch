@@ -1,0 +1,48 @@
+\section{相关工作}\label{sec:related}
+
+\subsection{基于CNN的图像分类方法}\label{subsec:cnn}
+
+CNN的核心思想是通过局部连接和权值共享来捕获图像中的空间局部特征。
+自AlexNet\cite{krizhevsky2012imagenet}以来，CNN架构的演进主要围绕
+网络深度、连接方式和计算效率三个方向展开。
+
+VGGNet\cite{simonyan2014very}通过堆叠3$\times$3小卷积核证明了网络深度对性能的重要性。
+残差网络ResNet\cite{he2016deep}通过引入捷径连接（Shortcut Connection）解决了
+深层网络训练困难的退化问题，使得152层的网络能够顺利训练。
+DenseNet\cite{huang2017densely}进一步将每一层与前面的所有层直接连接，在参数量更少的
+情况下达到了更高的精度。
+
+EfficientNet\cite{tan2019efficientnet}则从模型缩放的角度出发，
+系统地研究了网络深度、宽度和输入分辨率三者的协同缩放策略，
+通过神经架构搜索（NAS）获得了在精度和效率之间的最佳平衡。
+
+\subsection{基于Transformer的图像分类方法}\label{subsec:vit}
+
+ViT\cite{dosovitskiy2020vit}将NLP领域的Transformer架构直接迁移到图像分类任务中。
+与CNN不同，ViT使用标准Transformer编码器处理图像块序列，通过自注意力机制捕获
+全局上下文信息。在大规模数据集（如JFT-300M）上预训练后，ViT在多个下游任务上
+超越了当时最好的CNN模型。
+
+然而，ViT也有其局限性。标准的自注意力计算的复杂度为$O(n^2)$，
+其中$n$为图像块的数量，这使得ViT在高分辨率图像上的计算开销较大。
+此外，ViT依赖大规模数据集的预训练，在中小规模数据集上难以收敛到较好的结果。
+
+Swin Transformer\cite{liu2021swin}针对上述问题提出了改进方案。
+其核心创新包括：（1）层级式特征金字塔，通过图块合并（Patch Merging）逐步降低
+分辨率，支持多尺度特征表示；（2）移动窗口自注意力机制，在非重叠窗口内计算自注意力，
+并通过窗口移动实现跨窗口信息交互。这些设计使得Swin Transformer在
+ImageNet-1K数据集上以更少的计算量超越了ViT。
+
+\subsection{深度学习在医疗影像中的应用}\label{subsec:medical}
+
+深度学习技术在医疗影像分析中的应用已经涵盖了疾病分类、病灶检测、图像分割等多个方向
+\cite{litjens2017survey,wang2021medical}。
+
+在胸片疾病分类方面，CheXNet\cite{rajpurkar2017chexnet}使用121层的DenseNet对
+ChestX-ray14数据集中的14种胸部疾病进行分类，在肺炎检测任务上达到了超越放射科医师的表现。
+Wang等人\cite{wang2017chestxray}构建了ChestX-ray14数据集并提出了弱监督学习方法，
+利用图像级别的标签进行病灶定位。
+
+尽管取得了上述进展，医疗影像分类仍面临数据标注成本高、类别不平衡、模型可解释性不足等挑战。
+Grad-CAM\cite{selvaraju2017grad}等方法通过生成热力图来可视化模型的决策依据，
+在一定程度上提升了模型的可解释性。

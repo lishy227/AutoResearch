@@ -1,0 +1,4 @@
+interface:
+  display_name: "Final Paper Audit"
+  short_description: "Apply the hard scientific release gate"
+  default_prompt: "Use $final-audit to fail closed unless all must-fix items, scientific integrity checks, schema checks, placeholder checks, and LaTeX compilation gates pass."

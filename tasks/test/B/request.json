@@ -1,0 +1,23 @@
+{
+  "topic": "AI生成论文",
+  "research_question": "",
+  "outline": "",
+  "review_paths": [],
+  "materials": [],
+  "entry_mode": "from_topic",
+  "paper_type": "review",
+  "target_stage": "HANDOFF_TO_C",
+  "language": "zh-CN",
+  "ref_domains": [],
+  "ref_count": 10,
+  "target_words": 6000,
+  "word_budget_min_ratio": 0.8,
+  "word_budget_max_ratio": 1.15,
+  "constraints": "",
+  "intent": "",
+  "mode": "append",
+  "allow_web_search": true,
+  "experiment_data_paths": [],
+  "auto_approve": false,
+  "max_revision_rounds": 2
+}

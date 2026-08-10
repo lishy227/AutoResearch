@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["queries", "year_from", "year_to"],
+  "properties": {
+    "queries": {
+      "type": "array", "minItems": 3, "maxItems": 8,
+      "items": {
+        "type": "object",
+        "required": ["query", "purpose", "covers"],
+        "properties": {
+          "query": {"type": "string", "minLength": 3},
+          "purpose": {"type": "string", "minLength": 3},
+          "covers": {"type": "array", "items": {"type": "string"}}
+        },
+        "additionalProperties": false
+      }
+    },
+    "year_from": {"type": ["integer", "null"], "minimum": 1800},
+    "year_to": {"type": ["integer", "null"], "minimum": 1800}
+  },
+  "additionalProperties": false
+}

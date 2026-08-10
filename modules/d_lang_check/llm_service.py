@@ -18,12 +18,12 @@ import re
 import logging
 import time
 
+from dotenv import load_dotenv
+
 logger = logging.getLogger("autoresearch.d_lang_check.llm")
 
-# Configuration
-_API_BASE = "https://api.deepseek.com/v1"
-_DEFAULT_MODEL = os.environ.get("BACKUP_LLM_MODEL", "deepseek-v4-pro")
-_API_KEY = os.environ.get("DEEPSEEK_API_KEY", "")
+# 加载项目根目录 .env（幂等，进程内只生效一次）
+load_dotenv()
 
 
 class LLMServiceError(Exception):
@@ -32,6 +32,25 @@ class LLMServiceError(Exception):
         super().__init__(message)
         self.code = code
         self.status = status
+
+
+def _get_api_key() -> str:
+    """读取 API key：优先项目统一 LLM_API_KEY，兼容 DEEPSEEK_API_KEY。"""
+    return os.environ.get("LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+
+
+def _get_base_url() -> str:
+    """读取 API base：优先 LLM_BASE_URL，默认 DeepSeek 官方地址。"""
+    return (os.environ.get("LLM_BASE_URL") or "https://api.deepseek.com").rstrip("/")
+
+
+def _get_model() -> str:
+    """读取模型名：优先 LLM_MODEL，兼容 BACKUP_LLM_MODEL，默认 deepseek-chat。"""
+    return (
+        os.environ.get("LLM_MODEL")
+        or os.environ.get("BACKUP_LLM_MODEL")
+        or "deepseek-chat"
+    )
 
 
 def call_llm(
@@ -62,18 +81,29 @@ def call_llm(
     Raises:
         LLMServiceError: On missing API key or API failure after all retries
     """
-    if not _API_KEY:
+    if not _get_api_key():
         raise LLMServiceError(
-            "DEEPSEEK_API_KEY environment variable not set. "
-            "Set it to your DeepSeek API key.",
+            "LLM_API_KEY (or DEEPSEEK_API_KEY) environment variable not set. "
+            "Set it in .env to use the D module LLM capabilities.",
             code="NO_API_KEY", status=401,
         )
 
-    model = model or _DEFAULT_MODEL
+    model = model or _get_model()
     messages = [
         {"role": "system", "content": system_prompt},
         {"role": "user", "content": user_message},
     ]
+    if json_mode:
+        # DeepSeek 要求：启用 json_object 时 prompt 中必须出现 'json' 字样，
+        # 否则返回 400 invalid_request_error。代码层兑底，不依赖提示词措辞。
+        if "json" not in (system_prompt + user_message).lower():
+            messages.append({
+                "role": "system",
+                "content": (
+                    "Respond with valid JSON only (no markdown fences, no extra text). "
+                    "Follow the exact JSON structure requested in the output format section."
+                ),
+            })
 
     for attempt in range(max_retries):
         try:
@@ -114,17 +144,66 @@ def parse_json_response(raw: str) -> dict | list:
     except json.JSONDecodeError:
         pass
 
-    # Try to extract JSON array or object from mixed text
-    for start_char, end_char in [("[", "]"), ("{", "}")]:
-        idx_s = raw.find(start_char)
-        idx_e = raw.rfind(end_char)
-        if idx_s >= 0 and idx_e > idx_s:
-            try:
-                return json.loads(raw[idx_s:idx_e + 1])
-            except json.JSONDecodeError:
-                continue
 
-    raise ValueError(f"Failed to parse LLM JSON response: {raw[:200]}...")
+
+    # Fix invalid escape sequences (e.g. "\\%" from LaTeX remnants in
+    # original fields). JSON only allows \\" \\\\ \\/ \\b \\f \\n \\r \\t \\uXXXX.
+    fixed2 = (fixed.replace("\\%", "%").replace("\\#", "#").replace("\\$", "$")
+                   .replace("\\_", "_").replace("\\{", "{").replace("\\}", "}")
+                   .replace("\\&", "&"))
+    try:
+        return json.loads(fixed2)
+    except json.JSONDecodeError:
+        pass
+    # Truncation recovery (superset of the old bracket-extraction fallback:
+    # also handles "prefix text {json} suffix" by taking the first complete
+    # structure, but is string-aware and won't grab a stray inner object
+    # from a truncated response).: LLM responses can be cut off mid-JSON when
+    # they exceed max_tokens (e.g. whole-document checks). Strategy:
+    # find the LAST complete child structure inside the root (the point
+    # where the open-bracket stack shrank to its minimum), cut there,
+    # then re-close the brackets that were still open at that point.
+    # String-aware scanning: brackets inside "..." strings are ignored.
+    candidates = [i for i in (raw.find("{"), raw.find("[")) if i >= 0]
+    if candidates:
+        idx_s = min(candidates)
+        stack: list[str] = []
+        min_stack: list[str] | None = None
+        last_complete = -1
+        in_str = False
+        esc = False
+        for i in range(idx_s, len(raw)):
+            ch = raw[i]
+            if in_str:
+                if esc:
+                    esc = False
+                elif ch == "\\":
+                    esc = True
+                elif ch == '"':
+                    in_str = False
+                continue
+            if ch == '"':
+                in_str = True
+            elif ch in "{[":
+                stack.append(ch)
+            elif ch in "}]":
+                if stack and ((ch == "}" and stack[-1] == "{")
+                              or (ch == "]" and stack[-1] == "[")):
+                    stack.pop()
+                    if min_stack is None or len(stack) < len(min_stack):
+                        min_stack = list(stack)
+                        last_complete = i
+        if last_complete > idx_s and min_stack is not None:
+            seg = raw[idx_s:last_complete + 1]
+            seg += "".join("]" if c == "[" else "}" for c in reversed(min_stack))
+            try:
+                return json.loads(seg)
+            except json.JSONDecodeError:
+                pass
+
+    raise ValueError(
+        f"Failed to parse LLM JSON response ({len(raw)} chars): {raw[:200]}..."
+    )
 
 
 def _call_deepseek(
@@ -139,7 +218,7 @@ def _call_deepseek(
     import httpx
 
     headers = {
-        "Authorization": f"Bearer {_API_KEY}",
+        "Authorization": f"Bearer {_get_api_key()}",
         "Content-Type": "application/json",
     }
 
@@ -154,7 +233,7 @@ def _call_deepseek(
         payload["response_format"] = {"type": "json_object"}
 
     response = httpx.post(
-        f"{_API_BASE}/chat/completions",
+        f"{_get_base_url()}/chat/completions",
         json=payload,
         headers=headers,
         timeout=timeout,

@@ -1,0 +1,84 @@
+\section{方法}\label{sec:method}
+
+\subsection{问题定义}\label{subsec:problem}
+
+图像分类问题可形式化如下：给定输入图像$\mathbf{x} \in \mathbb{R}^{H \times W \times C}$，
+其中$H$和$W$分别为图像的高度和宽度，$C$为通道数（通常为3，即RGB三通道）。
+分类模型$f_\theta$将输入图像映射到一个概率分布上：
+
+\begin{equation}\label{eq:classification}
+p(y|\mathbf{x}) = \text{softmax}(f_\theta(\mathbf{x}))
+\end{equation}
+
+其中$y \in \{1, 2, \dots, K\}$为类别标签，$K$为类别总数。
+模型参数$\theta$通过最小化交叉熵损失函数进行优化：
+
+\begin{equation}\label{eq:loss}
+\mathcal{L}(\theta) = -\sum_{i=1}^{N} \log p(y_i|\mathbf{x}_i)
+\end{equation}
+
+\subsection{ResNet架构分析}\label{subsec:resnet}
+
+ResNet的核心组件是残差块（Residual Block），其定义为：
+
+\begin{equation}\label{eq:residual}
+\mathbf{x}_{l+1} = \mathcal{F}(\mathbf{x}_l) + \mathbf{x}_l
+\end{equation}
+
+其中$\mathcal{F}$为要学习的残差映射，通常由两个或三个卷积层堆叠而成，
+$\mathbf{x}_l$和$\mathbf{x}_{l+1}$分别为第$l$层和第$l+1$层的输入。
+残差连接使得梯度可以直接回传到浅层网络，有效缓解了梯度消失问题。
+
+ResNet-50包含49个卷积层和1个全连接层，其结构如表\ref{tab:resnet50}所示。
+
+\begin{table}[h]
+\centering
+\caption{ResNet-50网络结构}\label{tab:resnet50}
+\begin{tabular}{c|c|c}
+\toprule
+阶段名称 & 输出尺寸 & 网络层配置 \\
+\midrule
+Conv1 & 112$\times$112 & 7$\times$7, 64, stride 2 \\
+Conv2\_x & 56$\times$56 & $\left[ \begin{array}{c} 1\times1,64 \\ 3\times3,64 \\ 1\times1,256 \end{array} \right] \times 3$ \\
+Conv3\_x & 28$\times$28 & $\left[ \begin{array}{c} 1\times1,128 \\ 3\times3,128 \\ 1\times1,512 \end{array} \right] \times 4$ \\
+Conv4\_x & 14$\times$14 & $\left[ \begin{array}{c} 1\times1,256 \\ 3\times3,256 \\ 1\times1,1024 \end{array} \right] \times 6$ \\
+Conv5\_x & 7$\times$7 & $\left[ \begin{array}{c} 1\times1,512 \\ 3\times3,512 \\ 1\times1,2048 \end{array} \right] \times 3$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Swin Transformer架构分析}\label{subsec:swin}
+
+Swin Transformer的编码过程可以表示为以下步骤：
+
+\begin{algorithm}[h]
+\caption{Swin Transformer正向传播}\label{alg:swin}
+\begin{algorithmic}[1]
+\State 输入图像$\mathbf{x} \in \mathbb{R}^{H \times W \times 3}$
+\State 图块划分（Patch Partition），得到图块序列
+\State 线性嵌入（Linear Embedding），映射到$C$维特征空间
+\For{阶段$s = 1$ \textbf{to} $4$}
+    \For{层$l = 1$ \textbf{to} $L_s$}
+        \State 窗口多头自注意力（W-MSA/SW-MSA）
+        \State 多层感知机（MLP）
+        \State 残差连接 + 层归一化（LN）
+    \EndFor
+    \If{$s < 4$}
+        \State 图块合并（Patch Merging），分辨率减半，通道数加倍
+    \EndIf
+\EndFor
+\State 输出特征图$\mathbf{z} \in \mathbb{R}^{\frac{H}{32} \times \frac{W}{32} \times 8C}$
+\State 全局平均池化 + 全连接层分类
+\end{algorithmic}
+\end{algorithm}
+
+Swin Transformer的移动窗口自注意力机制是关键创新。设窗口大小为$M \times M$，
+则每个窗口内自注意力的计算复杂度为$O(M^2 \cdot M^2) = O(M^4)$，
+但由于窗口是非重叠的，整体复杂度为：
+
+\begin{equation}\label{eq:complexity}
+\Omega(\text{W-MSA}) = 4HW C^2 + 2 M^2 HW C
+\end{equation}
+
+相比标准多头自注意力的$O(H^2 W^2)$复杂度，Swin Transformer的
+线性复杂度使其更适合处理高分辨率图像。

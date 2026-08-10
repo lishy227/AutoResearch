@@ -10,7 +10,7 @@ C 组 — 学术润色引擎（调用 DeepSeek API）
 - 预览/确认/落盘由上层路由（/api/edit/apply）和前端确认栏负责
 
 ### 外部依赖
-- API: DeepSeek (需配置环境变量 DEEPSEEK_API_KEY)
+- API: DeepSeek (需配置环境变量 LLM_API_KEY，兼容 DEEPSEEK_API_KEY)
 - Python 包: requests
 
 ### 产出影响
@@ -24,11 +24,24 @@ import requests
 from pathlib import Path
 from typing import Optional, Callable
 
+from autolib.cancel import check_cancel
 
-# ============ 环境变量配置 ============
-DEEPSEEK_API_URL = os.getenv("DEEPSEEK_API_URL", "https://api.deepseek.com")
-DEEPSEEK_API_KEY = os.getenv("DEEPSEEK_API_KEY", "")
-DEEPSEEK_MODEL = os.getenv("DEEPSEEK_MODEL", "deepseek-v4-pro")
+
+# ============ 环境变量配置（惰性读取，与 D 组 llm_service 约定一致） ============
+
+def _get_api_key() -> str:
+    """读取 API key：优先项目统一 LLM_API_KEY，兼容 DEEPSEEK_API_KEY。"""
+    return os.environ.get("LLM_API_KEY") or os.environ.get("DEEPSEEK_API_KEY", "")
+
+
+def _get_base_url() -> str:
+    """读取 API base：优先 LLM_BASE_URL，默认 DeepSeek 官方地址。"""
+    return (os.environ.get("LLM_BASE_URL") or "https://api.deepseek.com").rstrip("/")
+
+
+def _get_model() -> str:
+    """读取模型名：优先 LLM_MODEL，默认 deepseek-chat（.env 已配置 LLM_MODEL）。"""
+    return os.environ.get("LLM_MODEL") or "deepseek-chat"
 
 
 # ============ 润色风格提示词模板 ============
@@ -76,7 +89,7 @@ def _build_system_prompt(style: str, context: Optional[str] = None, intent: Opti
 
 
 def _strip_preamble_and_extract_body(text: str) -> str:
-    """
+    r"""
     如果传入文本包含完整的 LaTeX 文档结构（包含 \documentclass），
     则自动剥离 preamble，只提取 \begin{document} 和 \end{document} 之间的正文，
     并去掉 \title、\author、\maketitle、\bibliography、\IEEEkeywords 等元信息。
@@ -115,24 +128,24 @@ def _strip_preamble_and_extract_body(text: str) -> str:
     return body.strip()
 
 
-def _call_deepseek_api(text: str, system_prompt: str) -> str:
-    """调用 DeepSeek API，返回润色后的文本"""
-    if not DEEPSEEK_API_KEY:
-        raise ValueError("环境变量 DEEPSEEK_API_KEY 未设置，请配置后重试。")
+def _call_deepseek_api(text: str, system_prompt: str, max_tokens: int = 8192) -> str:
+    """调用 DeepSeek API，返回润色后的文本（惰性读 env，LLM_* 约定）"""
+    if not _get_api_key():
+        raise ValueError("环境变量 LLM_API_KEY 未设置，请配置后重试。")
 
-    url = f"{DEEPSEEK_API_URL.rstrip('/')}/chat/completions"
+    url = f"{_get_base_url()}/chat/completions"
     headers = {
         "Content-Type": "application/json",
-        "Authorization": f"Bearer {DEEPSEEK_API_KEY}"
+        "Authorization": f"Bearer {_get_api_key()}"
     }
     payload = {
-        "model": DEEPSEEK_MODEL,
+        "model": _get_model(),
         "messages": [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": f"请润色以下文本：\n\n{text}"}
         ],
         "temperature": 0.5,
-        "max_tokens": 4096
+        "max_tokens": max_tokens
     }
 
     try:
@@ -147,7 +160,7 @@ def _call_deepseek_api(text: str, system_prompt: str) -> str:
 
 
 def _get_full_text(paper_dir: str) -> str:
-    """从论文项目目录读取完整正文（不含 preamble），按 \input 顺序拼接"""
+    r"""从论文项目目录读取完整正文（不含 preamble），按 \input 顺序拼接"""
     main_tex = Path(paper_dir) / "main.tex"
     if not main_tex.exists():
         raise FileNotFoundError(f"未找到主文件: {main_tex}")
@@ -198,14 +211,91 @@ def _get_full_text(paper_dir: str) -> str:
     return full_text.strip()
 
 
+# ============ 全文分块 ============
+
+FULL_CHUNK_MAX_CHARS = 3000  # 每块字符上限（对应 ~8k token 输出预算的安全线）
+
+
+def _env_delta(s: str) -> int:
+    r"""统计文本的 LaTeX 环境净深度（\begin 数 - \end 数）。"""
+    return len(re.findall(r"\\begin\{", s)) - len(re.findall(r"\\end\{", s))
+
+
+def _split_chunks(text: str, max_chars: int = FULL_CHUNK_MAX_CHARS) -> list[str]:
+    """按段落切块（空行分隔），LaTeX 环境（表格/算法等）不可分割。
+
+    环境未闭合时强制并入下一段（即使超长）；普通段落贪心合并到 ≤ max_chars。
+    """
+    paras = re.split(r"\n\s*\n", text.strip())
+    chunks: list[str] = []
+    cur = ""
+    env_stack = 0
+
+    for para in paras:
+        para = para.strip()
+        if not para:
+            continue
+        delta = _env_delta(para)
+        if not cur:
+            cur, env_stack = para, delta
+        elif env_stack > 0 or len(cur) + len(para) + 1 <= max_chars:
+            cur += "\n\n" + para
+            env_stack += delta
+        else:
+            chunks.append(cur)
+            cur, env_stack = para, delta
+
+    if cur:
+        chunks.append(cur)
+    return chunks
+
+
+def _polish_full(
+    original_text: str,
+    system_prompt: str,
+    progress: Optional[Callable],
+    cancel_event: Optional[object],
+) -> str:
+    """全文润色：分块串行调用，失败块保留原文，取消时抛 TaskCancelled。"""
+    chunks = _split_chunks(original_text)
+    total = len(chunks)
+
+    if total <= 1:
+        check_cancel(cancel_event)
+        if progress:
+            progress("api_call", f"调用 {_get_model()} 润色...", 30)
+        try:
+            return _call_deepseek_api(chunks[0], system_prompt)
+        except Exception as e:
+            print(f"润色失败: {e}")
+            return original_text
+
+    parts: list[str] = []
+    for i, chunk in enumerate(chunks, 1):
+        check_cancel(cancel_event)
+        if progress:
+            progress("polishing", f"润色分块 {i}/{total}...", 10 + int(i / total * 80))
+        try:
+            parts.append(_call_deepseek_api(chunk, system_prompt))
+        except Exception as e:
+            print(f"润色分块 {i} 失败: {e}")
+            parts.append(chunk)  # 失败块保留原文，不中断整体
+
+    if progress:
+        progress("done", "润色完成", 100)
+    return "\n\n".join(parts)
+
+
 # ============ 模块入口函数（项目规范强制签名） ============
-def run(paper_dir: str, progress: Optional[Callable] = None) -> str:
+def run(paper_dir: str, progress: Optional[Callable] = None,
+       cancel_event: Optional[object] = None) -> str:
     """
     润色引擎入口（C 组）—— 项目规范固定签名
 
     Args:
         paper_dir: 论文项目根目录绝对路径
-        progress: 进度回调函数（可选），用于 SSE 推送进度，签名: progress(stage, message, percent)
+        progress: 进度回调函数（可选），签名: progress(stage, message, percent)
+        cancel_event: 可选取消信号（threading.Event），已取消则抛 TaskCancelled
 
     Returns:
         润色后的文本（字符串），保证是纯正文，不包含 preamble 元数据
@@ -231,6 +321,7 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> str:
     intent = req.get("intent", "")
 
     # 2. 确定待润色的原始文本
+    check_cancel(cancel_event)
     if scope == "selection":
         if not selection or not selection.get("text"):
             raise ValueError("段落润色模式下，缺少 selection.text 字段")
@@ -240,7 +331,7 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> str:
     elif scope == "full":
         # 全文润色：从项目目录读取完整正文
         if progress:
-            progress("reading", "读取论文全文...", 10)
+            progress("reading", "读取论文全文...", 5)
         try:
             original_text = _get_full_text(paper_dir)
         except Exception as e:
@@ -255,9 +346,15 @@ def run(paper_dir: str, progress: Optional[Callable] = None) -> str:
     # 3. 构建系统提示词
     system_prompt = _build_system_prompt(style, context, intent)
 
-    # 4. 调用 API
+    # 4. 调用 API（max_tokens 对齐 B 组 LLM_MAX_OUTPUT_TOKENS 默认 8192）
+    #    full 模式按段落分块（LaTeX 环境不拆），避免长文输出超 max_tokens 被截断
+    if scope == "full":
+        return _polish_full(original_text, system_prompt, progress, cancel_event)
+
+    # ── selection 模式：单次调用 ──
+    check_cancel(cancel_event)
     if progress:
-        progress("api_call", f"调用 {DEEPSEEK_MODEL} 润色...", 50)
+        progress("api_call", f"调用 {_get_model()} 润色...", 50)
 
     try:
         polished = _call_deepseek_api(original_text, system_prompt)

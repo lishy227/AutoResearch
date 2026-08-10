@@ -101,6 +101,17 @@
   .loading { color: #f59e0b; }
   .error { color: #f87171; }
   .ok { color: #34d399; }
+  .checkpoint-card { background:#0d1b33; border:1px solid #f59e0b; border-radius:6px; padding:12px; white-space:normal; }
+  .checkpoint-card h4 { color:#f59e0b; margin-bottom:8px; }
+  .checkpoint-meta { color:#bcd; font-size:12px; line-height:1.7; margin-bottom:10px; }
+  .checkpoint-quality { background:#111c31; padding:8px; border-radius:4px; margin:8px 0; font-size:12px; }
+  .checkpoint-card textarea, .checkpoint-card select { width:100%; box-sizing:border-box; background:#16213e; color:#e0e0e0; border:1px solid #1a4a7a; border-radius:4px; padding:7px; margin-top:6px; }
+  .checkpoint-actions { display:flex; gap:8px; margin-top:10px; }
+  .checkpoint-actions button { flex:1; border:0; border-radius:4px; padding:8px; cursor:pointer; }
+  .checkpoint-artifact { display:block; width:100%; text-align:left; background:transparent; border:0; color:#60a5fa; padding:3px 0; cursor:pointer; font-family:inherit; }
+  .checkpoint-artifact:hover { color:#93c5fd; text-decoration:underline; }
+  .artifact-viewer { white-space:normal; }
+  .artifact-viewer pre { white-space:pre-wrap; word-break:break-word; background:#0d1b33; border:1px solid #1a4a7a; border-radius:4px; padding:10px; max-height:65vh; overflow:auto; }
   
   /* ── 公式识别模态 ── */
   #formula-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000cc; z-index: 1000; justify-content: center; align-items: center; }
@@ -157,20 +168,7 @@
   .btn-cancel:hover { background: #4b5563; color: #e0e0e0; }
   #request-modal .hint { font-size: 11px; color: #666; margin-top: 4px; }
   
-  /* ── B 组模式选择模态 ── */
-  #mode-picker-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: #000000cc; z-index: 1002; justify-content: center; align-items: center; }
-  #mode-picker-modal.show { display: flex; }
-  #mode-picker-modal .modal-box { background: #16213e; border: 1px solid #0f3460; border-radius: 8px; max-height: 85vh; }
-  #mode-picker-modal .modal-header { padding: 14px 16px; border-bottom: 1px solid #0f3460; display: flex; justify-content: space-between; align-items: center; }
-  #mode-picker-modal .modal-header h3 { font-size: 16px; }
-  #mode-picker-modal .modal-close { background: none; border: none; color: #888; font-size: 20px; cursor: pointer; }
-  #mode-picker-modal .modal-close:hover { color: #e94560; }
-  #mode-picker-modal .modal-body { padding: 16px; }
-  #mode-picker-modal .modal-body button small { display: block; margin-top: 4px; }
-  .btn-danger { color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-danger:hover { filter: brightness(1.3); }
-  .btn-primary { color: #fff; border: none; padding: 10px 16px; border-radius: 4px; cursor: pointer; font-size: 13px; font-weight: 600; }
-  .btn-primary:hover { filter: brightness(1.3); }
+
   
   /* ── 进度条 ── */
   #progress-wrap { display: none; padding: 12px 0; }
@@ -183,9 +181,367 @@
   .progress-log-item { padding: 2px 0; color: #888; }
   .progress-log-item.active { color: #f59e0b; }
   .progress-log-item.done { color: #34d399; }
+
+  /* ── B-Agent Pipeline Visualizer ── */
+  #pipeline-vis { margin-bottom:16px; }
+  .pl-stage { display:inline-flex; align-items:center; gap:3px; padding:3px 8px; border-radius:4px; font-size:10px; background:#0d1b33; color:#555; border:1px solid #1a4a7a; margin:2px; transition:all .2s; }
+  .pl-stage.pending { color:#555; border-color:#1a4a7a; }
+  .pl-stage.running { background:#3b82f6; color:#fff; border-color:#3b82f6; }
+  .pl-stage.done { background:#10b981; color:#fff; border-color:#10b981; }
+  .pl-stage.failed { background:#f87171; color:#fff; border-color:#f87171; }
+  .pl-stage.waiting { background:#f59e0b; color:#111; border-color:#f59e0b; }
+  .pl-arrow { color:#333; font-size:7px; }
+
+  /* ── Checkpoint Card ── */
+  .cp-card { background:#0d1b33; border:1px solid #f59e0b; border-radius:8px; padding:16px; }
+  .cp-card h4 { color:#f59e0b; margin:0 0 10px; font-size:14px; }
+  .cp-card .meta-grid { display:grid; grid-template-columns:1fr 1fr; gap:6px; font-size:12px; color:#bcd; margin-bottom:12px; }
+  .cp-card .s-label { font-size:11px; color:#888; text-transform:uppercase; margin-bottom:4px; }
+  .cp-card .s-box { background:#111c31; border-radius:4px; padding:8px; margin-bottom:10px; }
+  .cp-card .a-item { display:flex; justify-content:space-between; align-items:center; padding:2px 0; font-size:12px; }
+  .cp-card .a-item span { color:#bcd; }
+  .cp-card .a-item button { background:#1a4a7a; color:#a0c4ff; border:1px solid #1a4a7a; border-radius:3px; padding:2px 10px; cursor:pointer; font-size:11px; }
+  .cp-card .a-item button:hover { background:#1a5a9a; }
+  .cp-card textarea, .cp-card select { width:100%; box-sizing:border-box; background:#16213e; color:#e0e0e0; border:1px solid #1a4a7a; border-radius:4px; padding:7px; margin-top:4px; font-family:inherit; font-size:13px; }
+  .cp-card .btn-row { display:flex; gap:8px; margin-top:10px; }
+
+  /* ── Pipeline Setup Modal ── */
+  #bp-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000000cc; z-index:1003; justify-content:center; align-items:center; }
+  #bp-modal.show { display:flex; }
+  #bp-modal .modal-box { background:#16213e; border:1px solid #0f3460; border-radius:8px; width:580px; max-height:90vh; display:flex; flex-direction:column; }
+  #bp-modal .modal-header { padding:14px 16px; border-bottom:1px solid #0f3460; display:flex; justify-content:space-between; align-items:center; }
+  #bp-modal .modal-header h3 { font-size:16px; color:#3b82f6; margin:0; }
+  #bp-modal .modal-close { background:none; border:none; color:#888; font-size:20px; cursor:pointer; }
+  #bp-modal .modal-close:hover { color:#e94560; }
+  #bp-modal .modal-body { padding:16px; overflow-y:auto; flex:1; }
+  #bp-modal .modal-body .f-row { display:flex; gap:12px; margin-bottom:10px; }
+  #bp-modal .modal-body .f-grp { flex:1; }
+  #bp-modal .modal-body label { display:block; font-size:11px; color:#888; text-transform:uppercase; margin-bottom:3px; }
+  #bp-modal .modal-body input, #bp-modal .modal-body select, #bp-modal .modal-body textarea { width:100%; background:#0d1b33; border:1px solid #1a4a7a; color:#e0e0e0; padding:6px 9px; border-radius:4px; font-size:13px; font-family:inherit; box-sizing:border-box; }
+  #bp-modal .modal-body textarea { resize:vertical; min-height:40px; }
+  #bp-modal .modal-body .c-row { display:flex; gap:16px; flex-wrap:wrap; }
+  #bp-modal .modal-body .c-row label { display:inline-flex; align-items:center; gap:4px; font-size:12px; color:#bcd; text-transform:none; cursor:pointer; }
+  #bp-modal .modal-body .c-row input[type="checkbox"] { width:auto; accent-color:#3b82f6; }
+  #bp-modal .modal-footer { padding:12px 16px; border-top:1px solid #0f3460; display:flex; gap:8px; justify-content:flex-end; }
+  #bp-modal .modal-footer button { padding:8px 20px; border:none; border-radius:4px; cursor:pointer; font-size:13px; font-weight:600; }
+
+  /* ── Artifact Viewer Modal ── */
+  #bp-art-modal { display:none; position:fixed; top:0; left:0; width:100%; height:100%; background:#000000cc; z-index:1004; justify-content:center; align-items:center; }
+  #bp-art-modal.show { display:flex; }
+  #bp-art-modal .modal-box { background:#16213e; border:1px solid #0f3460; border-radius:8px; width:780px; max-height:85vh; display:flex; flex-direction:column; }
+  #bp-art-modal .modal-header { padding:14px 16px; border-bottom:1px solid #0f3460; display:flex; justify-content:space-between; align-items:center; }
+  #bp-art-modal .modal-header h3 { font-size:15px; color:#60a5fa; margin:0; }
+  #bp-art-modal .modal-close { background:none; border:none; color:#888; font-size:20px; cursor:pointer; }
+  #bp-art-modal .modal-close:hover { color:#e94560; }
+  #bp-art-modal .modal-body { padding:16px; overflow-y:auto; flex:1; }
+  #bp-art-modal .modal-body pre { white-space:pre-wrap; word-break:break-word; background:#0d1b33; border:1px solid #1a4a7a; border-radius:4px; padding:12px; font-size:12px; color:#bcd; max-height:65vh; overflow:auto; margin:0; }
+  /* ── 完整协议弹窗中的表格样式 ── */
+  .protocol-full-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin: 8px 0 12px;
+  }
+  .protocol-full-table th {
+      text-align: left;
+      padding: 4px 8px;
+      color: #94a3b8;
+      border-bottom: 1px solid #262b38;
+  }
+  .protocol-full-table td {
+      padding: 4px 8px;
+      border-bottom: 1px solid #1a1d27;
+  }
+  .protocol-full-table .label { color: #94a3b8; }
+  .protocol-full-table .warn { color: #f59e0b; }
+  .protocol-full-table .danger { color: #f87171; }
+  /* ── 协议弹窗遮罩 ── */
+  #protocol-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(8px);
+      z-index: 99999;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+  }
+
+  #protocol-overlay.hidden {
+      display: none;
+  }
+
+  /* ── 弹窗主体 ── */
+  #protocol-modal {
+      background: #1a1d27;
+      border: 1px solid #2a3040;
+      border-radius: 16px;
+      max-width: 700px;
+      width: 95%;
+      max-height: 90vh;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 24px 80px rgba(0, 0, 0, 0.6);
+  }
+
+  #protocol-modal .header {
+      padding: 20px 24px 14px;
+      border-bottom: 1px solid #262b38;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+  }
+
+  #protocol-modal .header h2 {
+      font-size: 20px;
+      font-weight: 700;
+      color: #e8edf5;
+      margin: 0;
+  }
+
+  #protocol-modal .header .badge {
+      font-size: 11px;
+      background: #1e2a4a;
+      color: #60a5fa;
+      padding: 2px 12px;
+      border-radius: 12px;
+  }
+
+  #protocol-modal .body {
+      padding: 16px 24px 8px;
+      overflow-y: auto;
+      flex: 1;
+  }
+
+  #protocol-modal .body .subtitle {
+      font-size: 13px;
+      color: #94a3b8;
+      margin-bottom: 16px;
+      line-height: 1.6;
+  }
+
+  /* ── 协议列表 ── */
+  .protocol-item {
+      background: #0f1117;
+      border: 1px solid #262b38;
+      border-radius: 8px;
+      padding: 14px 16px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      transition: border-color 0.2s;
+  }
+
+  .protocol-item:hover {
+      border-color: #3d4555;
+  }
+
+  .protocol-item input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: #3b82f6;
+      cursor: pointer;
+      flex-shrink: 0;
+  }
+
+  .protocol-item .info {
+      flex: 1;
+  }
+
+  .protocol-item .info .name {
+      font-size: 14px;
+      font-weight: 600;
+      color: #e8edf5;
+  }
+
+  .protocol-item .info .desc {
+      font-size: 12px;
+      color: #6b7a8f;
+      margin-top: 2px;
+      line-height: 1.5;
+  }
+
+  .protocol-item .info .link {
+      font-size: 11px;
+      color: #3b82f6;
+      text-decoration: none;
+  }
+
+  .protocol-item .info .link:hover {
+      text-decoration: underline;
+  }
+
+  .protocol-item.checked {
+      border-color: #3b82f6;
+      background: #0f1a2e;
+  }
+
+  /* ── 底部 ── */
+  #protocol-modal .footer {
+      padding: 14px 24px 20px;
+      border-top: 1px solid #262b38;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+  }
+
+  #protocol-modal .footer .hint {
+      font-size: 12px;
+      color: #6b7a8f;
+  }
+
+  #protocol-modal .footer .hint .highlight {
+      color: #f59e0b;
+  }
+
+  #protocol-modal .footer .actions {
+      display: flex;
+      gap: 10px;
+  }
+
+  #protocol-modal .footer .actions button {
+      padding: 10px 32px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+  }
+
+  #protocol-modal .footer .btn-agree {
+      background: #3b82f6;
+      color: #fff;
+      opacity: 0.5;
+      cursor: not-allowed;
+  }
+
+  #protocol-modal .footer .btn-agree.active {
+      opacity: 1;
+      cursor: pointer;
+  }
+
+  #protocol-modal .footer .btn-agree.active:hover {
+      background: #60a5fa;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+  }
+
+  #protocol-modal .footer .btn-decline {
+      background: transparent;
+      color: #6b7a8f;
+      padding: 10px 16px;
+  }
+
+  #protocol-modal .footer .btn-decline:hover {
+      color: #f87171;
+  }
+
+  /* ── 滚动条 ── */
+  #protocol-modal .body::-webkit-scrollbar {
+      width: 4px;
+  }
+  #protocol-modal .body::-webkit-scrollbar-track {
+      background: transparent;
+  }
+  #protocol-modal .body::-webkit-scrollbar-thumb {
+      background: #3d4555;
+      border-radius: 4px;
+  }
+
 </style>
 </head>
 <body>
+<!-- ────── 协议弹窗 ────── -->
+<div id="protocol-overlay">
+  <div id="protocol-modal">
+      <div class="header">
+          <h2>📋 使用协议确认</h2>
+          <span class="badge">v1.0</span>
+      </div>
+      <div class="body">
+          <div class="subtitle">
+              在开始使用 AutoResearch 之前，请仔细阅读并同意以下协议。
+              点击每条协议右侧的「查看完整协议」可阅读全文。
+          </div>
+
+          <!-- 协议1：AI 使用规范 -->
+          <div class="protocol-item" data-index="0">
+              <input type="checkbox" class="protocol-checkbox" id="chk-0">
+              <div class="info">
+                  <div class="name">📘 AI 使用规范协议</div>
+                  <div class="desc">
+                      <strong>核心原则：</strong>AI 是写作助手，不是作者。
+                      明确允许范围（润色、文献管理、格式检查等）与禁止红线（伪造数据、代写核心论证、未标注引用等）。
+                      包含 ICMJE/COPE 合规的 AI 使用披露建议。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(0)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议2：质量控制标准 -->
+          <div class="protocol-item" data-index="1">
+              <input type="checkbox" class="protocol-checkbox" id="chk-1">
+              <div class="info">
+                  <div class="name">📊 质量控制标准协议</div>
+                  <div class="desc">
+                      <strong>6 道质量 Gate：</strong>G1 引用核验 · G2 数据完整性 · G3 逻辑一致性 ·
+                      G4 过度声称检测 · G5 格式合规 · G6 隐私审查。
+                      每道 Gate 输出状态 (pass/warn/fail)、分数 (0-100) 及修复建议。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(1)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议3：数据隐私保护 -->
+          <div class="protocol-item" data-index="2">
+              <input type="checkbox" class="protocol-checkbox" id="chk-2">
+              <div class="info">
+                  <div class="name">🔒 数据隐私保护协议</div>
+                  <div class="desc">
+                      <strong>核心承诺：</strong>论文数据默认不离开本地环境。
+                      云端 AI 服务仅传输必要段落，HTTPS 加密。
+                      包含 G6 盲审自动检测（邮箱/机构/基金号/自我引用）、第三方服务数据流向说明。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(2)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+
+          <!-- 协议4：Skill 开发规范 -->
+          <div class="protocol-item" data-index="3">
+              <input type="checkbox" class="protocol-checkbox" id="chk-3">
+              <div class="info">
+                  <div class="name">⚙️ Skill 开发规范协议</div>
+                  <div class="desc">
+                      <strong>E 组工作流引擎：</strong>17 个 nature-skill 的注册、发现与编排框架。
+                      定义 Skill 目录结构、SKILL.md 路由协议、manifest.yaml 轴声明规范。
+                      状态机：idle → draft_done → polish_done → check_done → compile。
+                  </div>
+                  <button class="link-btn" onclick="showProtocol(3)">📖 查看完整协议 →</button>
+              </div>
+          </div>
+      </div>
+
+      <div class="footer">
+          <div class="hint">
+              <span class="highlight">⚠️</span> 需要同意全部 4 项协议才能使用 AutoResearch
+          </div>
+          <div class="actions">
+              <button class="btn-decline" onclick="declineProtocol()">拒绝</button>
+              <button class="btn-agree" id="btn-agree" disabled>请勾选全部协议</button>
+          </div>
+      </div>
+  </div>
+</div>
+
 
 <!-- ── 左侧栏 ── -->
 <div id="sidebar">
@@ -225,7 +581,7 @@
     <span style="font-size:12px;color:#888">-</span>
     <input type="number" id="line-end" placeholder="结束行" style="width:60px;background:#0f3460;border:1px solid #1a4a7a;color:#e0e0e0;padding:4px 6px;border-radius:4px;font-size:12px;" min="1" />
     
-    <button class="btn-b" onclick="runGenerate()" title="B组: 生成初稿">🔮 B: 生成</button>
+    <button class="btn-b" onclick="runBAgentPipeline()" style="background:#6366f1" title="B-Agent: 多阶段流水线">🚀 B: 流水线</button>
     <button class="btn-c" onclick="runPolish()" title="C组: 润色选中段落">✨ C: 润色</button>
     <button class="btn-d" onclick="runCheck()" title="D组: 语言检查">🔍 D: 检查</button>
     <button class="btn-compile" onclick="runCompile()">📄 编译 PDF</button>
@@ -273,6 +629,7 @@ let state = {
   viewMode: 'file',
   mergedSegments: [],
   sseSource: null,       // current EventSource
+  bCheckpoint: null,
 };
 
 // ═══════════════════════════════════════════════════════════
@@ -686,7 +1043,6 @@ function getSelectedLineRange() {
 // ═══════════════════════════════════════════════════════════
 let reqGroup = null;     // 'B' | 'C' | 'D' | 'E'
 
-function runGenerate() { openRequestModal('B'); }
 function runPolish()   { openRequestModal('C'); }
 function runCheck()    { openRequestModal('D'); }
 function runWorkflow() { openRequestModal('E'); }
@@ -699,7 +1055,7 @@ function openRequestModal(group) {
   const bodyEl = document.getElementById('req-body');
   
   const titles = {
-    'B': '🔮 B 组 — 生成初稿', 'C': '✨ C 组 — 润色',
+    'C': '✨ C 组 — 润色',
     'D': '🔍 D 组 — 语言检查', 'E': '⚙️ E 组 — 工作流'
   };
   titleEl.textContent = titles[group] || '';
@@ -713,8 +1069,6 @@ function openRequestModal(group) {
       const tabs = bodyEl.querySelectorAll('.scope-tab');
       tabs.forEach(t => t.addEventListener('click', () => switchScope(group, t.dataset.scope)));
     }, 0);
-  } else if (group === 'B') {
-    bodyEl.innerHTML = renderBDialog();
   } else if (group === 'E') {
     bodyEl.innerHTML = renderEDialog();
   }
@@ -826,32 +1180,11 @@ function switchScope(group, scope) {
   window._reqScope = scope;
 }
 
-function renderBDialog() {
-  return `
-    <label>论文主题 <span style="color:#e94560">*</span></label>
-    <input type="text" id="req-topic" placeholder="如: 基于上下文感知的多智能体论文写作框架" />
-    
-    <label>大纲结构 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <textarea id="req-outline" rows="4" placeholder="1. Introduction&#10;2. Related Work&#10;3. Methodology&#10;4. Experiments&#10;5. Conclusion"></textarea>
-    
-    <label>文献检索关键词 <span style="color:#666;font-weight:400">(可选，逗号分隔)</span></label>
-    <input type="text" id="req-ref-domains" placeholder="large language models, multi-agent systems" />
-    
-    <label>期望引用数量</label>
-    <input type="number" id="req-ref-count" value="15" min="1" max="50" />
-    
-    <label>格式与约束 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <input type="text" id="req-constraints" placeholder="如: IEEE 格式，英文，正文不超过 8 页" />
-    
-    <label>补充意图 <span style="color:#666;font-weight:400">(可选)</span></label>
-    <textarea id="req-intent" rows="2" placeholder="如: 重点突出模块化 Agent 设计"></textarea>
-  `;
-}
-
 function renderEDialog() {
   return `
     <label>当前阶段 <span style="color:#e94560">*</span></label>
     <select id="req-checkpoint">
+      <option value="idle">idle — 规划阶段（文献调研）</option>
       <option value="draft_done">draft_done — 初稿已生成</option>
       <option value="polish_done">polish_done — 润色已完成</option>
       <option value="check_done">check_done — 检查已完成</option>
@@ -879,9 +1212,7 @@ async function submitRequest() {
   closeRequestModal();
   
   try {
-    if (g === 'B') {
-      await submitB(proj);
-    } else if (g === 'C') {
+    if (g === 'C') {
       await submitC(proj);
     } else if (g === 'D') {
       await submitD(proj);
@@ -894,122 +1225,7 @@ async function submitRequest() {
   }
 }
 
-let _modePickerResolve = null;
 
-function showModePicker(existingFiles) {
-  // 如果已有未关闭的，先 resolve
-  if (_modePickerResolve) {
-    _modePickerResolve('append');
-    _modePickerResolve = null;
-  }
-  
-  return new Promise((resolve) => {
-    _modePickerResolve = resolve;
-    const modal = document.getElementById('mode-picker-modal');
-    const msg = document.getElementById('mode-picker-msg');
-    msg.textContent = `项目已有 ${existingFiles.length} 个文件（${existingFiles.slice(0, 3).join(', ')}${existingFiles.length > 3 ? '...' : ''}）`;
-    
-    const appendBtn = document.getElementById('mode-btn-append');
-    const overwriteBtn = document.getElementById('mode-btn-overwrite');
-    
-    const handler = (choice) => {
-      cleanup();
-      resolve(choice);
-    };
-    
-    const cleanup = () => {
-      modal.classList.remove('show');
-      appendBtn.removeEventListener('click', onAppend);
-      overwriteBtn.removeEventListener('click', onOverwrite);
-      _modePickerResolve = null;
-    };
-    
-    const onAppend = () => handler('append');
-    const onOverwrite = () => handler('overwrite');
-    
-    appendBtn.addEventListener('click', onAppend);
-    overwriteBtn.addEventListener('click', onOverwrite);
-    
-    modal.classList.add('show');
-  });
-}
-
-function closeModePicker() {
-  if (_modePickerResolve) {
-    _modePickerResolve('append');  // ESC 关闭默认走安全模式
-    _modePickerResolve = null;
-  }
-  document.getElementById('mode-picker-modal').classList.remove('show');
-}
-
-async function submitB(proj) {
-  const topic = document.getElementById('req-topic')?.value?.trim();
-  if (!topic) { setStatus('⚠ 论文主题不能为空', true); return; }
-  
-  // 先检测项目是否已有 .tex 文件
-  setStatus('⏳ 检查项目状态…');
-  let mode = 'append';
-  try {
-    const res = await fetch(`${API}/papers/${proj}/tree`);
-    const nodes = await res.json();
-    const existingFiles = [];
-    function walk(ns) {
-      for (const n of ns) {
-        if (n.type === 'file' && (n.name.endsWith('.tex') || n.name.endsWith('.bib'))) {
-          existingFiles.push(n.name);
-        }
-        if (n.children) walk(n.children);
-      }
-    }
-    walk(nodes);
-    
-    if (existingFiles.length > 0) {
-      mode = await showModePicker(existingFiles);
-    }
-  } catch (_) {
-    // 无法获取文件树 → 默认 append
-  }
-  
-  const body = {
-    project: proj,
-    topic,
-    outline: document.getElementById('req-outline')?.value || '',
-    ref_domains: (document.getElementById('req-ref-domains')?.value || '')
-      .split(',').map(s => s.trim()).filter(Boolean),
-    ref_count: parseInt(document.getElementById('req-ref-count')?.value) || 15,
-    constraints: document.getElementById('req-constraints')?.value || '',
-    intent: document.getElementById('req-intent')?.value || '',
-    mode,
-  };
-  
-  // 1. 提交请求到后端
-  setStatus('⏳ 提交请求…');
-  try {
-    await fetch(`${API}/papers/${proj}/generate`, {
-      method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body),
-    });
-  } catch (e) {
-    setStatus('❌ 提交失败', true);
-    return;
-  }
-  
-  // 2. 连接 SSE 获取进度
-  startSSE(proj, 'B', async (data) => {
-    if (data.stage === 'done') {
-      const result = data.result;
-      document.getElementById('result-content').innerHTML = 
-        `<div class="ok">✅ ${result.status}</div>\n📄 生成文件:\n${(result.files || []).map(f => '  📄 ' + f).join('\n')}`;
-      setStatus('B组完成');
-      await loadFileTree();
-      if (result.files?.length) {
-        state.activeFile = result.files[0];
-        await loadFile(state.activeFile);
-        await loadFileTree();
-      }
-    }
-  });
-}
 
 async function submitC(proj) {
   const scope = window._reqScope || 'selection';
@@ -1146,35 +1362,713 @@ async function submitE(proj) {
   const trigger = document.getElementById('req-trigger')?.value || 'manual';
   const intent = document.getElementById('req-intent')?.value || '';
   
-  const res = await fetch(`${API}/request/E`, {
+  await fetch(`${API}/request/E`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ project: proj, checkpoint, trigger, intent }),
   });
-  const data = await res.json();
   
-  document.getElementById('result-content').innerHTML = 
-    `<div class="ok">✅ ${data.message || 'E 组请求已写入'}</div>`;
-  setStatus('E组请求已写入');
+  // 连 SSE 收 E 的执行结果
+  startSSE(proj, 'E', renderEResult);
+}
+
+function renderEResult(d) {
+  console.log('E 组 SSE done 事件:', d);
+  const r = d && d.result;
+  if (!r) {
+    document.getElementById('result-content').innerHTML = '<div class="error">未收到 E 组结果，d=' + JSON.stringify(d).slice(0, 200) + '</div>';
+    return;
+  }
+  
+  let html = `<div style="font-size:13px;line-height:1.8">`;
+  
+  // 下一步建议
+  const nextMap = { generate:'生成初稿', polish:'润色', check:'质量检查', compile:'编译PDF' };
+  html += `<div style="margin-bottom:12px"><strong>📌 建议下一步：</strong>${nextMap[r.next] || r.next}</div>`;
+  
+  // 推荐 Skill
+  if (r.skills_to_invoke && r.skills_to_invoke.skills && r.skills_to_invoke.skills.length) {
+    html += `<div style="margin-bottom:8px"><strong>🛠 推荐工具：</strong></div>`;
+    html += '<ul style="margin:0 0 12px 16px;color:#a0c4ff">';
+    r.skills_to_invoke.skills.forEach(s => { html += `<li>${esc(s)}</li>`; });
+    html += '</ul>';
+  }
+  
+  // 工作流说明
+  if (r.notes) {
+    html += `<details style="margin-bottom:12px"><summary style="cursor:pointer;color:#888">📋 工作流说明</summary>`;
+    html += `<pre style="margin:6px 0;padding:8px;background:#0d1b33;border-radius:4px;font-size:12px;white-space:pre-wrap">${esc(r.notes)}</pre>`;
+    html += '</details>';
+  }
+  
+  // 6 道 Gate 结果
+  if (r.gates && r.gates.length) {
+    html += `<div style="margin-bottom:8px"><strong>🔍 质量门禁结果</strong></div>`;
+    r.gates.forEach(g => {
+      const color = g.status === 'pass' ? '#34d399' : g.status === 'warn' ? '#fbbf24' : '#f87171';
+      const icon = g.status === 'pass' ? '✅' : g.status === 'warn' ? '⚠️' : '❌';
+      html += `<div style="padding:8px 10px;margin-bottom:6px;background:#0d1b33;border-radius:4px;border-left:3px solid ${color}">`;
+      html += `<div style="display:flex;justify-content:space-between;align-items:center">`;
+      html += `<span>${icon} <strong>${g.name_zh}</strong> (${g.gate_id})</span>`;
+      html += `<span style="color:${color}">${g.score}分</span></div>`;
+      if (g.issues && g.issues.length) {
+        html += '<ul style="margin:4px 0 0 16px;font-size:12px;color:#ccc">';
+        g.issues.forEach(issue => { html += `<li>${esc(issue)}</li>`; });
+        html += '</ul>';
+      }
+      html += '</div>';
+    });
+  }
+  
+  html += '</div>';
+  document.getElementById('result-content').innerHTML = html;
+  setStatus(`E组: ${r.gates ? r.gates.filter(g=>g.passed).length+'/'+r.gates.length+' Gate 通过' : '完成'}`);
 }
 
 // ── 键盘 ESC 关闭请求面板 ──
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
-    if (document.getElementById('mode-picker-modal')?.classList.contains('show')) {
-      closeModePicker();
-    } else if (document.getElementById('request-modal').classList.contains('show')) {
+    if (document.getElementById('request-modal').classList.contains('show')) {
       closeRequestModal();
     }
   }
 });
 
+// ═══════════════════════════════════════════════════════════════
+// B-Agent Interactive Pipeline (connects to /api/b/* endpoints)
+// ═══════════════════════════════════════════════════════════════
+
+const BP = {
+  runId: null, project: null, es: null, active: false,
+  checkpoint: null, artifactList: [],
+  stages: ['INTAKE','RESEARCH_FRAMING','EVIDENCE_COLLECTION','EVIDENCE_SYNTHESIS','PAPER_PLANNING','DRAFTING','INTEGRITY_AUDIT','REVIEW','REVISION','RE_REVIEW','FINAL_AUDIT','HANDOFF_TO_C'],
+};
+
+function bpStatus(value) {
+  return String(value || '').toLowerCase();
+}
+
+function bpEventMessage(evt, fallback = '') {
+  const details = evt?.details || {};
+  return details.message || details.error || details.reason || fallback;
+}
+
+function bpCheckpointVersion() {
+  return BP.checkpoint?.state_version || null;
+}
+
+function runBAgentPipeline() {
+  if (!state.activeProject) { setStatus('请先选择项目', true); return; }
+  document.getElementById('bp-modal').classList.add('show');
+}
+
+function closeBPSetup() {
+  document.getElementById('bp-modal').classList.remove('show');
+}
+
+function onBPModeChange() {
+  const mode = document.getElementById('bp-entry-mode').value;
+  const topicInput = document.getElementById('bp-topic');
+  if (mode === 'from_topic') topicInput.placeholder = '如: 大语言模型在学术写作中的可靠性';
+  else if (mode === 'from_research_question') topicInput.placeholder = '如: LLM 生成的论文内容能否通过专家盲审？';
+  else if (mode === 'from_draft') topicInput.placeholder = '已有草稿，填写课题方向（可选）';
+  else topicInput.placeholder = '填写课题/方向标识';
+}
+
+async function submitBPipeline() {
+  const project = state.activeProject;
+  const topic = document.getElementById('bp-topic').value.trim();
+  const entryMode = document.getElementById('bp-entry-mode').value;
+  const paperType = document.getElementById('bp-paper-type').value;
+  const language = document.getElementById('bp-language').value;
+  const targetStage = document.getElementById('bp-target-stage').value;
+  const targetWords = parseInt(document.getElementById('bp-target-words').value) || 6000;
+  const refCount = parseInt(document.getElementById('bp-ref-count').value) || 10;
+  const allowWebSearch = document.getElementById('bp-allow-web-search').checked;
+  const autoApprove = document.getElementById('bp-auto-approve').checked;
+  const constraints = document.getElementById('bp-constraints').value.trim();
+
+  if (entryMode === 'from_topic' && !topic) {
+    setStatus('⚠ 论文主题不能为空', true); return;
+  }
+
+  closeBPSetup();
+  setStatus('⏳ 创建 B-Agent 运行…');
+  document.getElementById('result-content').innerHTML = '<div class="loading">⏳ 正在创建运行…</div>';
+
+  const request = {
+    topic: topic || '(待填写)',
+    paper_type: paperType,
+    language: language,
+    target_stage: targetStage,
+    entry_mode: entryMode,
+    allow_web_search: allowWebSearch,
+    target_words: targetWords,
+    ref_count: refCount,
+    auto_approve: autoApprove,
+    ...(constraints ? { constraints } : {}),
+  };
+
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ request, start_immediately: true }),
+    });
+    const body = await res.json();
+    if (!res.ok) throw new Error(body.detail || body.error?.message || res.statusText);
+
+    BP.runId = body.run_id;
+    BP.project = project;
+    BP.active = true;
+
+    setStatus(`🚀 B-Agent 已启动: ${body.run_id.substring(0, 30)}…`);
+    showPipelineUI(body);
+    connectBPEvents(project, body.run_id);
+    loadBRuns();
+  } catch (e) {
+    setStatus(`❌ 启动失败: ${e.message}`, true);
+    document.getElementById('result-content').innerHTML = `<div class="error">❌ ${esc(e.message)}</div>`;
+  }
+}
+
+function showPipelineUI(data) {
+  const content = document.getElementById('result-content');
+  const runId = data.run_id || BP.runId;
+
+  let stagesHtml = '';
+  BP.stages.forEach(s => { stagesHtml += `<span class="pl-stage pending" data-st="${s}">${s}</span>`; });
+
+  content.innerHTML = `
+    <div style="margin-bottom:8px">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+        <strong style="color:#888;font-size:12px">流水线阶段</strong>
+        <span style="font-size:10px;color:#444;font-family:monospace">${esc(runId)}</span>
+      </div>
+      <div id="pipeline-vis">${stagesHtml}</div>
+    </div>
+    <div id="pipeline-msg" style="font-size:12px;color:#f59e0b;margin-bottom:8px">⏳ 等待开始…</div>
+    <div id="pipeline-log" style="font-size:11px;color:#888;max-height:150px;overflow-y:auto;font-family:monospace;line-height:1.6"></div>
+    <div id="pipeline-action" style="margin-top:8px"></div>`;
+}
+
+function setPLStage(stage, status) {
+  const el = document.querySelector(`.pl-stage[data-st="${stage}"]`);
+  if (!el) return;
+  el.className = `pl-stage ${status}`;
+}
+
+function plog(msg, cls) {
+  const log = document.getElementById('pipeline-log');
+  if (!log) return;
+  const color = cls === 'done' ? '#34d399' : cls === 'error' ? '#f87171' : '#888';
+  log.innerHTML += `<div style="color:${color}">${msg}</div>`;
+  log.scrollTop = log.scrollHeight;
+}
+
+function pmsg(html) {
+  const el = document.getElementById('pipeline-msg');
+  if (el) el.innerHTML = html;
+}
+
+// ── Event Stream ──
+
+function connectBPEvents(project, runId) {
+  if (BP.es) { BP.es.close(); BP.es = null; }
+
+  const abortBtn = document.getElementById('btn-abort');
+  const progressWrap = document.getElementById('progress-wrap');
+  if (abortBtn) abortBtn.style.display = 'none';
+  if (progressWrap) progressWrap.classList.remove('active');
+
+  const url = `${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/events?follow=true`;
+  const es = new EventSource(url);
+  BP.es = es;
+
+  es.onmessage = (e) => {
+    let evt;
+    try { evt = JSON.parse(e.data); } catch (_) { return; }
+
+    const st = evt.stage || '';
+    setPLStage(st, 'running');
+
+    switch (evt.event_type) {
+      case 'run_created': pmsg('📦 运行已创建'); break;
+
+      case 'stage_started':
+        pmsg(`▶ ${st} 进行中…`);
+        plog(`▶ ${st} 开始`);
+        break;
+
+      case 'stage_completed':
+      case 'stage_passed':
+        setPLStage(st, 'done');
+        plog(`✅ ${st} 完成`, 'done');
+        break;
+
+      case 'progress': {
+        const detail = evt.details || {};
+        if (detail.message) pmsg(`⏳ ${esc(detail.message)}`);
+        break;
+      }
+
+      case 'human_approval_requested':
+      case 'human_checkpoint_requested':
+        setPLStage(st, 'waiting');
+        pmsg(`⏸ ${st} — 等待人工批准`);
+        plog(`⏸ ${st} 等待人工批准`);
+        fetchCheckpointUI(project, runId);
+        break;
+
+      case 'checkpoint':
+        setPLStage(st, 'waiting');
+        pmsg(`⏸ ${st} — 检查点`);
+        fetchCheckpointUI(project, runId);
+        break;
+
+      case 'stage_failed':
+        setPLStage(st, 'failed');
+        pmsg(`❌ ${st} 失败`);
+        plog(`❌ ${st} 失败: ${esc(bpEventMessage(evt))}`, 'error');
+        showBPFailure(st, bpEventMessage(evt));
+        BP.active = false;
+        break;
+
+      case 'run_completed':
+        setPLStage(st, 'done');
+        pmsg('✅ 流水线运行完成');
+        plog('✅ 全部阶段完成', 'done');
+        BP.active = false;
+        if (BP.es) { BP.es.close(); BP.es = null; }
+        loadBRuns();
+        break;
+
+      case 'run_failed':
+        pmsg('❌ 运行失败');
+        plog(`❌ ${esc(bpEventMessage(evt, '运行失败'))}`, 'error');
+        BP.active = false;
+        break;
+      case 'run_execution_error':
+        pmsg('❌ 运行失败');
+        plog(`❌ ${esc(bpEventMessage(evt, '运行失败'))}`, 'error');
+        showBPFailure(st, bpEventMessage(evt));
+        BP.active = false;
+        break;
+    }
+  };
+
+  es.onerror = () => {
+    if (!BP.es || BP.es !== es) return;
+    pmsg('⚠ 事件流已断开');
+    plog('⚠ 事件流断开', 'error');
+    const actionDiv = document.getElementById('pipeline-action');
+    if (actionDiv && !actionDiv.innerHTML) {
+      actionDiv.innerHTML = `<button onclick="connectBPEvents('${project}', '${runId}')" style="background:#1a4a7a;color:#a0c4ff;border:1px solid #1a4a7a;border-radius:4px;padding:6px 14px;cursor:pointer;font-size:12px">🔄 重新连接</button>`;
+    }
+  };
+}
+
+function stopBPEvents() {
+  if (BP.es) { BP.es.close(); BP.es = null; }
+}
+
+// ── Checkpoint UI ──
+
+async function fetchCheckpointUI(project, runId) {
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint`);
+    if (!res.ok) return;
+    const data = await res.json();
+    BP.checkpoint = data;
+    renderCheckpointUI(data);
+  } catch (_) {}
+}
+
+function renderCheckpointUI(data) {
+  const cp = data.checkpoint || {};
+  const runId = data.run_id;
+  const project = BP.project;
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+
+  if (Array.isArray(cp.quality_summary)) {
+    cp.quality_summary = cp.quality_summary.map(item => ({
+      ...item,
+      status: item.status === 'passed' ? 'pass' : item.status,
+    }));
+  }
+
+  const deliverables = Object.entries(cp.deliverables || {})
+    .map(([name, ver]) =>
+      `<div class="a-item">
+        <span>📄 ${esc(name)} <span style="color:#666">v${ver}</span></span>
+        <button onclick="viewBPArtifact('${esc(name)}', ${Number(ver)})">查看</button>
+      </div>`)
+    .join('') || '<div style="color:#666;font-size:12px">无产物</div>';
+
+  const quality = (cp.quality_summary || [])
+    .map(item =>
+      `<div style="font-size:12px;padding:1px 0">
+        <span style="color:${item.status === 'pass' ? '#34d399' : '#f87171'}">${item.status === 'pass' ? '✅' : '❌'}</span>
+        ${esc(item.skill_id)}: ${esc(item.issues || '')}
+      </div>`)
+    .join('') || '<div style="color:#666;font-size:12px">质量检查通过</div>';
+
+  const checkpointStage = cp.stage || data.stage || '';
+  const currentIdx = BP.stages.indexOf(checkpointStage);
+  const stageOpts = BP.stages.slice(0, Math.max(currentIdx, 0) + 1)
+    .map(s => `<option value="${s}" ${s === checkpointStage ? 'selected' : ''}>${s}</option>`).join('');
+
+  actionDiv.innerHTML = `
+    <div class="cp-card">
+      <h4>⏸ 需要人工批准</h4>
+      <div class="meta-grid">
+        <div>已完成: <strong>${esc(data.state_version?.split('T')[0] || runId.substring(0, 20))}</strong></div>
+        <div>下一阶段: <strong style="color:#60a5fa">${esc(cp.next_stage || '—')}</strong></div>
+      </div>
+      <div class="s-label">📦 阶段产物</div>
+      <div class="s-box">${deliverables}</div>
+      <div class="s-label">🔍 质量摘要</div>
+      <div class="s-box">${quality}</div>
+      <div>
+        <div class="s-label">反馈意见</div>
+        <textarea id="cp-feedback" rows="2" placeholder="退回时必填，批准时可留空"></textarea>
+      </div>
+      <div style="margin-top:6px">
+        <div class="s-label">退回目标阶段</div>
+        <select id="cp-target">${stageOpts}</select>
+      </div>
+      <div class="btn-row">
+        <button onclick="approveCP()" style="flex:2;background:#10b981;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">✅ 批准并继续</button>
+        <button onclick="rejectCP()" style="flex:2;background:#f87171;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">↩️ 退回</button>
+        <button onclick="deferCP()" style="flex:1;background:#374151;color:#888;border:none;border-radius:4px;padding:9px;cursor:pointer">⏹ 暂缓</button>
+      </div>
+    </div>`;
+}
+
+async function approveCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const feedback = document.getElementById('cp-feedback')?.value?.trim() || '';
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/approve`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ feedback, expected_updated_at: bpCheckpointVersion(), start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus('✅ 已批准，继续执行');
+    document.getElementById('pipeline-action').innerHTML = '<div style="color:#34d399;font-size:12px">✅ 已批准，继续执行…</div>';
+    BP.checkpoint = null;
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 批准失败: ${e.message}`, true);
+  }
+}
+
+async function rejectCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const feedback = document.getElementById('cp-feedback')?.value?.trim();
+  const targetStage = document.getElementById('cp-target')?.value;
+  if (!feedback) { setStatus('⚠ 退回必须填写修改意见', true); return; }
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/reject`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: targetStage, feedback, expected_updated_at: bpCheckpointVersion(), start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`↩️ 已退回至 ${targetStage}`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#f59e0b;font-size:12px">↩️ 已退回至 ${targetStage}，重新执行…</div>`;
+    BP.checkpoint = null;
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 退回失败: ${e.message}`, true);
+  }
+}
+
+async function deferCP() {
+  const project = BP.project;
+  const runId = BP.runId;
+  try {
+    await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/checkpoint/defer`, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ feedback: '', expected_updated_at: bpCheckpointVersion() }),
+    });
+    setStatus('⏹ 检查点已暂缓');
+  } catch (_) {}
+}
+
+// ── Artifact Viewer ──
+
+async function viewBPArtifact(name, version) {
+  const project = BP.project;
+  const runId = BP.runId;
+  if (!project || !runId) { setStatus('❌ 未选择运行', true); return; }
+
+  setStatus(`⏳ 加载 ${name}…`);
+  try {
+    const url = `${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/artifacts/${encodeURIComponent(name)}${version ? `?version=${version}` : ''}`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.statusText);
+    const data = await res.json();
+
+    document.getElementById('bp-art-title').textContent = `📄 ${name} v${data.version || version || '?'}`;
+    const payload = data.payload || data;
+    const text = typeof payload === 'string' ? payload : JSON.stringify(payload, null, 2);
+    document.getElementById('bp-art-content').textContent = text;
+    document.getElementById('bp-art-modal').classList.add('show');
+    setStatus(`查看: ${name}`);
+  } catch (e) {
+    setStatus(`❌ 加载产物失败: ${e.message}`, true);
+  }
+}
+
+function closeBPArtifact() {
+  document.getElementById('bp-art-modal').classList.remove('show');
+}
+
+// ── Failure Recovery ──
+
+function showBPFailure(stage, error) {
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+  const escapedStage = esc(stage);
+
+  // 计算上一阶段
+  const stageIdx = BP.stages.indexOf(stage);
+  const prevStage = stageIdx > 0 ? BP.stages[stageIdx - 1] : null;
+
+  actionDiv.innerHTML = `
+    <div style="background:#0d1b33;border:1px solid #f87171;border-radius:8px;padding:14px;margin-top:4px">
+      <div style="color:#f87171;font-weight:600;margin-bottom:6px">❌ ${escapedStage} 失败</div>
+      <pre style="font-size:11px;color:#888;white-space:pre-wrap;margin-bottom:10px">${esc(error || '无详细错误信息')}</pre>
+      <div style="font-size:11px;color:#a78bfa;margin-bottom:8px">💡 当前阶段的输入可能有问题，建议退回上一阶段修改策略后再试</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button onclick="retryBPStage('${escapedStage}')" style="flex:1;min-width:100px;background:#3b82f6;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">🔄 重试</button>
+        ${prevStage ? `<button onclick="retryBPStage('${prevStage}')" style="flex:1;min-width:100px;background:#f59e0b;color:#111;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">↩ 退回 ${prevStage}</button>` : ''}
+        <button onclick="showBPRerun()" style="flex:1;min-width:100px;background:#6b7280;color:#fff;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600">📋 从已有阶段</button>
+      </div>
+    </div>`;
+}
+
+async function retryBPStage(stage) {
+  const project = BP.project;
+  const runId = BP.runId;
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/retry`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: stage, start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`🔄 重试 ${stage}…`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#3b82f6;font-size:12px">🔄 重试 ${stage}…</div>`;
+    showPipelineUI({ run_id: runId });
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 重试失败: ${e.message}`, true);
+  }
+}
+
+async function showBPRerun() {
+  const actionDiv = document.getElementById('pipeline-action');
+  if (!actionDiv) return;
+
+  // 获取已完成的阶段列表
+  let completed = [];
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(BP.project)}/runs/${encodeURIComponent(BP.runId)}`);
+    if (res.ok) {
+      const data = await res.json();
+      completed = (data.completed_stages || []).filter(s => s !== 'HANDOFF_TO_C');
+    }
+  } catch (_) {}
+
+  let stageOpts;
+  let warningHtml = '';
+  if (completed.length === 0) {
+    stageOpts = '<option value="">无可退回的已执行阶段</option>';
+    warningHtml = '<div style="color:#f87171;font-size:12px;margin-bottom:8px">⚠ 没有已完成的阶段，只能重新开始</div>';
+  } else {
+    stageOpts = completed.map(s => `<option value="${s}">${s}</option>`).join('');
+  }
+
+  actionDiv.innerHTML = `
+    <div style="background:#0d1b33;border:1px solid #f59e0b;border-radius:8px;padding:14px;margin-top:4px">
+      <div style="color:#f59e0b;font-weight:600;margin-bottom:8px">↩ 从已有阶段重跑</div>
+      ${warningHtml}
+      ${completed.length > 0 ? `<div class="s-label">已完成的阶段（选择一个重新开始）</div>
+      <select id="bp-rerun-stage" style="width:100%;box-sizing:border-box;background:#16213e;color:#e0e0e0;border:1px solid #1a4a7a;border-radius:4px;padding:7px;margin-top:4px;margin-bottom:8px">${stageOpts}</select>
+      <div class="s-label">原因</div>
+      <textarea id="bp-rerun-reason" rows="2" style="width:100%;box-sizing:border-box;background:#16213e;color:#e0e0e0;border:1px solid #1a4a7a;border-radius:4px;padding:7px;margin-top:4px;font-family:inherit;font-size:13px" placeholder="说明重跑原因…"></textarea>
+      <button onclick="confirmBPRerun()" style="width:100%;background:#f59e0b;color:#111;border:none;border-radius:4px;padding:9px;cursor:pointer;font-weight:600;margin-top:8px">🚀 确认重跑</button>` : '<div style="color:#888;font-size:12px">请先创建新运行</div>'}
+    </div>`;
+}
+
+async function confirmBPRerun() {
+  const project = BP.project;
+  const runId = BP.runId;
+  const targetStage = document.getElementById('bp-rerun-stage')?.value;
+  const reason = document.getElementById('bp-rerun-reason')?.value?.trim() || '用户手动触发重跑';
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(project)}/runs/${encodeURIComponent(runId)}/rerun`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ target_stage: targetStage, reason, start_immediately: true }),
+    });
+    if (!res.ok) { const err = await res.json(); throw new Error(err.detail || err.error?.message); }
+    setStatus(`↩ 从 ${targetStage} 重跑…`);
+    document.getElementById('pipeline-action').innerHTML = `<div style="color:#f59e0b;font-size:12px">↩ 从 ${targetStage} 重跑…</div>`;
+    showPipelineUI({ run_id: runId });
+    connectBPEvents(project, runId);
+  } catch (e) {
+    setStatus(`❌ 重跑失败: ${e.message}`, true);
+  }
+}
+
+// ── Run List in Sidebar ──
+
+async function loadBRuns() {
+  if (!state.activeProject) return;
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs`);
+    if (!res.ok) return;
+    const runs = await res.json();
+    renderBRunList(runs);
+  } catch (_) {}
+}
+
+function renderBRunList(runs) {
+  let container = document.getElementById('b-runs-section');
+  if (!container) {
+    container = document.createElement('div');
+    container.id = 'b-runs-section';
+    const fileTree = document.getElementById('file-tree');
+    if (fileTree && fileTree.parentNode) {
+      fileTree.parentNode.insertBefore(container, fileTree.nextSibling);
+    }
+  }
+
+  if (!runs.length) {
+    container.innerHTML = '<div style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:4px">B-Agent</div><div style="font-size:11px;color:#555">暂无运行</div>';
+    return;
+  }
+
+  const statusColor = {
+    'ready':'#3b82f6','retry_pending':'#3b82f6','running':'#f59e0b','validating':'#f59e0b','waiting_human_approval':'#f59e0b',
+    'completed':'#10b981','failed':'#f87171','paused':'#888','blocked_by_materials':'#a78bfa',
+  };
+
+  const statusLabel = {
+    'waiting_human_approval':'⏸等待','running':'▶运行中','validating':'▶运行中','failed':'❌失败',
+    'completed':'✅完成','paused':'⏹暂停','blocked_by_materials':'📦缺材料',
+    'ready':'ready','retry_pending':'retry',
+  };
+
+  container.innerHTML = `
+    <div style="font-size:11px;color:#888;text-transform:uppercase;margin-bottom:4px;display:flex;justify-content:space-between">
+      <span>B-Agent (${runs.length})</span>
+      <button onclick="loadBRuns()" style="background:none;border:none;color:#666;cursor:pointer;font-size:10px" title="刷新">🔄</button>
+    </div>
+    ${runs.slice(0, 8).map(r => {
+      const status = bpStatus(r.status);
+      const color = statusColor[status] || '#555';
+      const label = statusLabel[status] || r.status;
+      const rid = (r.run_id || '').substring(0, 28);
+      return `<div class="b-run-item${r.run_id === BP.runId ? ' active' : ''}" onclick="switchBRun('${r.run_id}')" title="${esc(r.run_id)}">
+        <div style="display:flex;align-items:center;gap:4px">
+          <span class="dot" style="background:${color}"></span>
+          <span class="rid">${esc(rid)}</span>
+          <span class="rstatus" style="color:${color}">${label}</span>
+        </div>
+      </div>`;
+    }).join('')}`;
+}
+
+async function switchBRun(runId) {
+  if (!state.activeProject) return;
+  BP.runId = runId;
+  BP.active = false;
+  if (BP.es) { BP.es.close(); BP.es = null; }
+
+  try {
+    const res = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs/${encodeURIComponent(runId)}`);
+    if (!res.ok) return;
+    const data = await res.json();
+
+    showPipelineUI({ run_id: runId });
+    pmsg(`状态: ${data.status}${data.blocked_reason ? ' — ' + esc(data.blocked_reason) : ''}`);
+
+    const runStatus = bpStatus(data.status);
+
+    if (runStatus === 'waiting_human_approval') {
+      const idx = BP.stages.indexOf(data.current_stage);
+      BP.stages.forEach((s, i) => {
+        if (i < idx) setPLStage(s, 'done');
+        else if (i === idx) setPLStage(s, 'waiting');
+      });
+      fetchCheckpointUI(state.activeProject, runId);
+    } else if (runStatus === 'completed') {
+      BP.stages.forEach(s => setPLStage(s, 'done'));
+      plog('✅ 运行已完成', 'done');
+    } else if (runStatus === 'failed') {
+      const idx = BP.stages.indexOf(data.current_stage);
+      if (idx >= 0) setPLStage(data.current_stage, 'failed');
+      showBPFailure(data.current_stage, data.blocked_reason || '');
+    } else if (runStatus === 'running' || runStatus === 'validating') {
+      BP.active = true;
+      connectBPEvents(state.activeProject, runId);
+    }
+
+    // Load artifacts
+    const artRes = await fetch(`${API}/b/projects/${encodeURIComponent(state.activeProject)}/runs/${encodeURIComponent(runId)}/artifacts`);
+    if (artRes.ok) {
+      BP.artifactList = await artRes.json();
+      if (BP.artifactList.length) {
+        let html = '<div class="s-label" style="margin-top:8px">📂 所有产物</div><div class="s-box">';
+        BP.artifactList.forEach(a => {
+          html += `<div class="a-item"><span>📄 ${esc(a.name)} <span style="color:#666">v${a.latest_version}</span></span>
+            <button onclick="viewBPArtifact('${esc(a.name)}', ${a.latest_version})">查看</button></div>`;
+        });
+        html += '</div>';
+        document.getElementById('pipeline-action').innerHTML += html;
+      }
+    }
+
+    loadBRuns();
+    setStatus(`切换到: ${runId.substring(0, 30)}…`);
+  } catch (e) {
+    setStatus(`❌ 加载运行失败: ${e.message}`, true);
+  }
+}
+
+// Extend ESC handler for new modals
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') {
+    if (document.getElementById('bp-modal')?.classList.contains('show')) closeBPSetup();
+    if (document.getElementById('bp-art-modal')?.classList.contains('show')) closeBPArtifact();
+  }
+});
+
+// Hook into project selection to load B runs
+(function() {
+  const origSelect = window.selectProject;
+  if (origSelect) {
+    window.selectProject = async function(name) {
+      BP.runId = null; BP.active = false; BP.checkpoint = null;
+      if (BP.es) { BP.es.close(); BP.es = null; }
+      await origSelect(name);
+      loadBRuns();
+    };
+  }
+})();
 
 
 // ═══════════════════════════════════════════════════════════
 // SSE 进度（可复用于 B/C/D/E）
 // ═══════════════════════════════════════════════════════════
 
-function startSSE(project, group, onDone) {
+function startSSE(project, group, onDone, runId = null) {
   abortTask(); // 先断开旧连接
   
   const wrap = document.getElementById('progress-wrap');
@@ -1192,8 +2086,10 @@ function startSSE(project, group, onDone) {
   
   const icons = { init: '📂', searching: '🔍', generating: '✍️', writing: '💾', compiling: '📄', done: '✅', error: '❌' };
   
-  const es = new EventSource(`${API}/tasks/${project}/${group}/stream`);
+  const query = runId ? `?run_id=${encodeURIComponent(runId)}` : '';
+  const es = new EventSource(`${API}/tasks/${encodeURIComponent(project)}/${group}/stream${query}`);
   state.sseSource = es;
+  state.sseTask = { project, group };
   
   es.onmessage = (e) => {
     const d = JSON.parse(e.data);
@@ -1202,12 +2098,23 @@ function startSSE(project, group, onDone) {
     if (d.stage === 'done') {
       bar.classList.add('done');
       log.innerHTML += `<div class="progress-log-item done">✅ ${d.message}</div>`;
+      // 模块内 _p("done") 无 result，只是进度信息；真正的 done 携带 result。
+      // 只有带 result 的 done 才结束连接并渲染结果面板。
+      if (d.result !== undefined) {
+        finishSSE();
+        if (onDone) onDone(d);
+      }
+    } else if (d.stage === 'cancelled') {
+      bar.classList.add('error');
+      log.innerHTML += `<div class="progress-log-item" style="color:#fbbf24">⏹ ${d.message}</div>`;
       finishSSE();
-      if (onDone) onDone(d);
+      hideResultActions();
+      setStatus('⏹ 任务已取消');
     } else if (d.stage === 'error') {
       bar.classList.add('error');
       log.innerHTML += `<div class="progress-log-item" style="color:#f87171">❌ ${d.message}</div>`;
-      finishSSE();
+      // 不关闭连接：error 之后服务端仍会推送 done 事件（携带部分结果），
+      // 等待 done 或连接自然断开（es.onerror 处理），避免整轮结果丢失。
     } else {
       const icon = icons[d.stage] || '⏳';
       log.innerHTML += `<div class="progress-log-item active">${icon} ${d.message}</div>`;
@@ -1225,16 +2132,23 @@ function startSSE(project, group, onDone) {
 
 function finishSSE() {
   if (state.sseSource) { state.sseSource.close(); state.sseSource = null; }
+  state.sseTask = null;
   document.getElementById('btn-abort').style.display = 'none';
   document.getElementById('progress-wrap').classList.remove('active');
 }
 
 function abortTask() {
+  const task = state.sseTask;
+  state.sseTask = null;
   if (state.sseSource) { state.sseSource.close(); state.sseSource = null; }
   document.getElementById('btn-abort').style.display = 'none';
   document.getElementById('progress-wrap').classList.remove('active');
   hideResultActions();
   setStatus('已中止');
+  // 真取消：通知后端停止执行中的模块任务（C/D/E 协作取消）
+  if (task && state.activeProject && task.group !== 'B') {
+    fetch(`${API}/tasks/${encodeURIComponent(state.activeProject)}/${encodeURIComponent(task.group)}/cancel`, { method: 'POST' }).catch(() => {});
+  }
 }
 
 
@@ -1402,7 +2316,7 @@ function clearResult() {
 }
 
 function esc(s) {
-  return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
 
 // ═══════════════════════════════════════════════════════════
@@ -1624,6 +2538,443 @@ document.addEventListener('click', (e) => {
 document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') closeFormulaModal();
 });
+// ─── 协议数据（四个协议的完整内容） ───
+const PROTOCOLS = [
+    {
+        id: 'ai_usage',
+        title: '📘 AutoResearch AI 使用规范协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 是 AI 驱动的学术论文写作辅助平台。本协议界定 AI 辅助的<strong>允许范围</strong>与<strong>禁止红线</strong>，确保使用者在合规、负责任的前提下使用本工具。</p>
+            <p style="margin-bottom: 16px; color: #60a5fa; font-weight: 500;">核心原则：AI 是写作助手，不是作者。您对所提交的每一句话承担最终责任。</p>
+
+            <p><strong style="color: #e8edf5;">二、允许的 AI 使用范围</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>场景</th><th>说明</th></tr>
+                <tr><td>语言润色</td><td>改进语法、句式、词汇选择，提升学术表达质量</td></tr>
+                <tr><td>参考文献管理</td><td>检索文献、验证引用格式、生成 BibTeX 条目</td></tr>
+                <tr><td>格式检查</td><td>验证 LaTeX 模板合规性、期刊/学位论文格式要求</td></tr>
+                <tr><td>图表审核</td><td>检查图表分辨率、配色可访问性、多面板标签完整性</td></tr>
+                <tr><td>统计分析审计</td><td>验证 p 值报告、置信区间、样本量、多重比较校正</td></tr>
+                <tr><td>数据声明撰写</td><td>辅助生成 Data Availability Statement、FAIR 合规清单</td></tr>
+                <tr><td>论文精读</td><td>生成中英对照 Markdown 读书笔记，辅助文献理解</td></tr>
+                <tr><td>审稿模拟</td><td>生成预审稿意见，帮助发现论文潜在弱点</td></tr>
+                <tr><td>实验记录标准化</td><td>将原始实验材料格式化为标准日志</td></tr>
+            </table>
+
+            <p><strong style="color: #e8edf5;">三、严格禁止的 AI 使用行为</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #f87171;">伪造数据：</span>不得使用 AI 生成虚构的实验数据、图表、统计结果</li>
+                <li><span style="color: #f87171;">代写核心论证：</span>不得让 AI 替您构思论文的创新点、核心论点或研究设计</li>
+                <li><span style="color: #f87171;">未标注引用：</span>AI 检索并插入的文献必须经过您本人核实；不得将 AI 生成的虚假引用写入论文</li>
+                <li><span style="color: #f87171;">逃避查重：</span>不得使用 AI 对抄袭内容进行改写以规避查重检测</li>
+                <li><span style="color: #f87171;">冒充人类写作：</span>在期刊或学校要求披露 AI 使用的情况下，不得隐瞒 AI 辅助的事实</li>
+                <li><span style="color: #f87171;">泄露审稿内容：</span>不得将未发表的审稿中的论文上传至 AI 系统</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">四、AI 使用披露建议</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #e8edf5;">致谢部分：</span>"The authors used AutoResearch for language polishing and reference verification."</li>
+                <li><span style="color: #e8edf5;">方法部分：</span>如使用了 AI 辅助数据分析，需说明工具、版本、参数</li>
+                <li><span style="color: #e8edf5;">投稿信：</span>部分期刊要求在 Cover Letter 中声明 AI 使用</li>
+            </ul>
+            <p style="color: #94a3b8; font-size: 12px;">注意：不同期刊/学校政策可能不同，请查阅目标期刊或学校的最新规定。</p>
+
+            <p><strong style="color: #e8edf5;">五、作者责任</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li>您对论文中<strong>每一个数据点、每一条引用、每一个论证</strong>的准确性承担全部责任</li>
+                <li>您已<strong>逐条核实</strong> AI 生成或建议的所有参考文献</li>
+                <li>您已<strong>逐句审查</strong> AI 润色后的文本，确保其准确反映您的原意</li>
+                <li>您理解 AI 可能产生<strong>看似合理但实际错误</strong>的内容（幻觉），并已自行判断</li>
+                <li>您的论文核心智力贡献（研究设计、数据分析、结论推导）由您本人完成</li>
+            </ul>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>学术诚信承诺：</strong>我理解 AutoResearch 是写作辅助工具。我将对本论文的全部内容承担学术责任。
+                    我不会使用本工具伪造数据、代写核心论证、或隐瞒 AI 使用事实。如有违反，我愿意承担由此产生的全部学术诚信后果。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'quality',
+        title: '📊 AutoResearch 质量控制标准协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 通过 6 道质量 Gate 对论文进行自动化质量检查。每道 Gate 输出：</p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><strong>状态：</strong>pass（通过）/ warn（警告）/ fail（不通过）</li>
+                <li><strong>分数：</strong>0-100，反映该维度的质量水平</li>
+                <li><strong>问题列表：</strong>具体的问题描述和建议</li>
+            </ul>
+            <p style="margin-bottom: 16px; color: #f59e0b; font-weight: 500;">最低通过标准：所有 Gate 状态为 pass 或 warn，无 fail。</p>
+
+            <p><strong style="color: #e8edf5;">二、G1 — 引用核验</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>引用完整性</td><td>每个 <code>\\cite{key}</code> 在 refs.bib 中有对应条目</td></tr>
+                <tr><td>交叉引用有效性</td><td>每个 <code>\\ref{label}</code> 指向实际存在的 <code>\\label</code></td></tr>
+                <tr><td>引用覆盖率</td><td>长度 > 500 字符的章节至少含一条引用</td></tr>
+                <tr><td>参考文献文件</td><td>项目根目录存在 refs.bib</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，悬空引用 -5 分/个，缺 refs.bib -30 分</p>
+
+            <p><strong style="color: #e8edf5;">三、G2 — 数据完整性</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>图表引用完整性</td><td><code>\\ref{fig:}</code> / <code>\\ref{tab:}</code> 是否有对应 label</td></tr>
+                <tr><td>Label 使用率</td><td>已定义的 label 是否在正文中被引用</td></tr>
+                <tr><td>未解析引用</td><td>是否存在 LaTeX 编译产生的 <code>??</code> 标记</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，悬空图表引用 -5 分/个，<code>??</code> 标记 -10 分</p>
+
+            <p><strong style="color: #e8edf5;">四、G3 — 逻辑一致性</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>Abstract-Conclusion 术语重叠</td><td>核心术语是否一致</td></tr>
+                <tr><td>argument.md 覆盖度</td><td>声明的论点是否在正文中体现</td></tr>
+                <tr><td>章节结构完整性</td><td>是否包含 Introduction/Methods/Results/Conclusion</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 60 分 | 起始分 80，术语重叠不足 -20 分</p>
+
+            <p><strong style="color: #e8edf5;">五、G4 — 过度声称</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>绝对化词汇</td><td>"first ever" "never before" "revolutionary" 等</td></tr>
+                <tr><td>夸大修饰</td><td>"dramatically" "remarkably" "strikingly"</td></tr>
+                <tr><td>未限定的绝对词</td><td>"optimal"（无约束条件）"always" "never"</td></tr>
+                <tr><td>Introduction 承诺性表述</td><td>"we will prove/show/demonstrate"</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 60 分 | 起始分 100，过度声称 -3 分/次，承诺性表述 -5 分/个</p>
+
+            <p><strong style="color: #e8edf5;">六、G5 — 格式合规</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>LaTeX 基础结构</td><td><code>\\documentclass</code>、<code>\\begin{document}</code>、<code>\\end{document}</code></td></tr>
+                <tr><td>元信息完整性</td><td><code>\\title</code>、<code>\\author</code></td></tr>
+                <tr><td>参考文献配置</td><td><code>\\bibliography</code> 或等价命令</td></tr>
+                <tr><td>花括号配对</td><td><code>{</code> 和 <code>}</code> 数量一致</td></tr>
+                <tr><td>环境配对</td><td>每个 <code>\\begin{env}</code> 有对应 <code>\\end{env}</code></td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，缺少基础结构 -15 分/项，花括号不配对 -20 分</p>
+
+            <p><strong style="color: #e8edf5;">七、G6 — 隐私审查</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>检查项</th><th>说明</th></tr>
+                <tr><td>邮箱地址</td><td><code>\\author{}</code> 或正文中的 email</td></tr>
+                <tr><td>机构信息</td><td>大学/学院/研究所/实验室名称</td></tr>
+                <tr><td>ORCID</td><td>ORCID 标识符</td></tr>
+                <tr><td>基金号</td><td>5 位以上数字（可能为基金编号）</td></tr>
+            </table>
+            <p style="color: #94a3b8; font-size: 12px;">通过标准：≥ 70 分 | 起始分 100，每个邮箱 -10 分，存在机构信息 -10 分</p>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>质量承诺：</strong>我已了解 6 道质量 Gate 的检查标准和通过条件。我将认真对待每条 Gate 提出的问题，逐项修复后再提交编译。我理解自动检查不能替代人工审稿。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'privacy',
+        title: '🔒 AutoResearch 数据隐私保护协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">AutoResearch 在本地环境（Claude Code）中运行，处理您的学术论文。我们理解学术写作的特殊性——未发表的手稿、双盲审稿要求、以及研究数据的敏感性。</p>
+            <p style="margin-bottom: 16px; color: #60a5fa; font-weight: 500;">核心承诺：您的论文数据默认不离开您的本地环境。当使用云端 AI 服务时，您有权了解数据传输的范围和风险。</p>
+
+            <p><strong style="color: #e8edf5;">二、数据存储位置</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>数据类型</th><th>存储位置</th><th>说明</th></tr>
+                <tr><td>论文 .tex 源文件</td><td>本地 tasks/ 目录</td><td>由您完全控制</td></tr>
+                <tr><td>参考文献 .bib 文件</td><td>本地 tasks/ 目录</td><td>可能包含未发表文献</td></tr>
+                <tr><td>编译产物 PDF</td><td>本地 tasks/<项目>/build/</td><td>不自动上传</td></tr>
+                <tr><td>Git 版本历史</td><td>本地 .git/ 目录</td><td>每次修改自动 commit</td></tr>
+                <tr><td>论文 PDF 缓存</td><td>本地 cache/ 目录</td><td>arXiv 下载的论文缓存</td></tr>
+                <tr><td style="color: #f59e0b;">公式识别图片</td><td style="color: #f59e0b;">经 SimpleTex API 传输</td><td style="color: #f59e0b;">仅当使用公式识别功能时</td></tr>
+            </table>
+
+            <p><strong style="color: #e8edf5;">三、AI 服务数据传输</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>场景</th><th>传输内容</th><th>接收方</th></tr>
+                <tr><td>段落润色</td><td>选中的段落文本 + 上下文摘要</td><td>您配置的 AI 提供商</td></tr>
+                <tr><td>全文处理</td><td>论文结构骨架 + 分段文本</td><td>您配置的 AI 提供商</td></tr>
+                <tr><td>引用检索</td><td>claim 文本片段（非全文）</td><td>Semantic Scholar / PubMed</td></tr>
+            </table>
+
+            <p style="margin-top: 12px;"><strong style="color: #e8edf5;">风险与缓解措施</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><span style="color: #f87171;">AI 提供商数据留存：</span>选择承诺不用于训练的提供商</li>
+                <li><span style="color: #f87171;">传输中截获：</span>所有 API 调用使用 HTTPS 加密</li>
+                <li><span style="color: #f87171;">未发表论文泄露：</span>敏感论文仅在本地处理</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">四、盲审合规（G6 自动检测）</strong></p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li>邮箱地址（<span style="color: #6b7a8f;">author@university.edu</span>）</li>
+                <li>机构名称（<span style="color: #6b7a8f;">"University of ...""... 大学"</span>）</li>
+                <li>ORCID 标识符</li>
+                <li>基金编号</li>
+                <li style="color: #f59e0b;">人工确认项：自我引用人称 · 致谢 · 匿名数据仓库 · PDF 元数据 · 图表水印 · 附录</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">五、第三方服务数据</strong></p>
+            <table class="protocol-full-table">
+                <tr><th>服务</th><th>用途</th><th>数据传输</th></tr>
+                <tr><td>SimpleTex</td><td>公式图片 → LaTeX</td><td>上传公式图片</td></tr>
+                <tr><td>Semantic Scholar</td><td>文献检索</td><td>发送检索关键词</td></tr>
+                <tr><td>arXiv</td><td>论文下载</td><td>请求论文元数据</td></tr>
+                <tr><td>Crossref</td><td>引用验证</td><td>发送 DOI/标题</td></tr>
+            </table>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>隐私承诺：</strong>我已了解 AutoResearch 的数据处理方式、数据传输范围及潜在风险。
+                    我将根据论文学术敏感性自行判断是否使用云端 AI 服务。对于双盲审稿，我将在提交前完成 G6 检查和人工匿名化核对。
+                    我将妥善保管 API Key，不将其分享给未授权人员。
+                </p>
+            </div>
+        `
+    },
+    {
+        id: 'skill',
+        title: '⚙️ AutoResearch Skill 开发规范协议',
+        version: 'v1.0 | 2026-07-20',
+        content: `
+            <p><strong style="color: #e8edf5;">一、总则</strong></p>
+            <p style="margin-bottom: 12px;">nature-skill 是 AutoResearch 的能力单元。每个 Skill 是一个独立的 Claude Code Skill，遵循统一的目录结构、接口规范和注册机制。</p>
+            <ul style="margin: 4px 0 12px 20px; color: #bcd;">
+                <li><strong>单一职责：</strong>一个 Skill 只做一件事，做好一件事</li>
+                <li><strong>零代码修改集成：</strong>复制到 .claude/skills/ 即可使用</li>
+                <li><strong>静态层 + 动态层分离：</strong>可复用内容放 static/，路由逻辑放 SKILL.md</li>
+                <li><strong>可编排：</strong>通过 E 组 SkillRegistry 注册后可被工作流引擎自动调度</li>
+            </ul>
+
+            <p><strong style="color: #e8edf5;">二、Skill 目录结构</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 12px; color: #bcd; overflow-x: auto;">
+.claude/skills/&lt;skill-name&gt;/
+├── SKILL.md          # 必填：Skill 入口，含路由协议
+├── manifest.yaml      # 必填：轴声明、文件映射、按需引用表
+├── static/            # 必填：可复用的静态内容片段
+│   └── core/          # 核心原则、工作流、失败模式
+│       ├── stance.md
+│       ├── workflow.md
+│       └── failure-modes.md
+├── references/        # 可选：深度参考资料
+└── scripts/           # 可选：辅助脚本</pre>
+
+            <p><strong style="color: #e8edf5;">三、SKILL.md 路由协议</strong></p>
+            <p style="color: #94a3b8; font-size: 12px;">SKILL.md 正文必须包含以下 5 步路由协议：</p>
+            <ol style="margin: 4px 0 12px 20px; color: #bcd; font-size: 12px;">
+                <li>Load manifest + always_load 文件</li>
+                <li>检测请求的轴值（从 manifest 的 detect 提示 + 用户输入）</li>
+                <li>加载匹配的 static/ 片段（只加载选中的，不加载全部）</li>
+                <li>按优先级应用：paper_type → section → journal → language</li>
+                <li>按需引用 references/（不设为默认加载）</li>
+            </ol>
+
+            <p><strong style="color: #e8edf5;">四、manifest.yaml 轴声明规范</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 11px; color: #bcd; overflow-x: auto;">
+version: "1.0"
+skill: &lt;skill-name&gt;
+
+always_load:
+  - static/core/stance.md
+  - static/core/workflow.md
+
+axes:
+  paper_type:
+    detect: "从用户输入推断"
+    values:
+      research: static/paper-type/research.md
+      review: static/paper-type/review.md
+  language:
+    detect: "从草稿文本检测"
+    values:
+      zh: static/lang/zh.md
+      en: static/lang/en.md
+
+references:
+  on_demand:
+    phrasebank: references/academic-phrasebank.md</pre>
+
+            <p><strong style="color: #e8edf5;">五、注册到 E 组 SkillRegistry</strong></p>
+            <pre style="background: #0d1b33; padding: 12px; border-radius: 6px; font-size: 11px; color: #bcd; overflow-x: auto;">
+S("sysu-polish", "1.0.0",
+  "中山大学学位论文润色: 基于 nature-polishing，叠加中大学位论文格式规范",
+  "polish",
+  ["draft_done", "polish_done"],
+  "润色后的中大格式合规论文",
+  ["G1", "G2", "G3", "G4", "G5", "G6"],
+),</pre>
+
+            <div style="margin-top: 16px; padding: 12px 16px; background: #0f1a2e; border-radius: 8px; border-left: 3px solid #3b82f6;">
+                <p style="color: #94a3b8; font-size: 12px; margin: 0;">
+                    <strong>开发者承诺：</strong>我开发的 nature-skill 遵循本规范定义的目录结构、接口标准和注册机制。
+                    我的 Skill 不包含硬编码的 API Key、密码或其他敏感信息。
+                    我的 Skill 的 static/ 内容为原创或符合引用来源的许可协议。
+                </p>
+            </div>
+        `
+    }
+];
+
+// ─── 显示完整协议弹窗 ───
+function showProtocol(index) {
+    const p = PROTOCOLS[index];
+    if (!p) return;
+
+    const overlay = document.createElement('div');
+    overlay.id = 'protocol-full-overlay';
+    overlay.style.cssText = `
+        position: fixed;
+        top: 0; left: 0;
+        width: 100%; height: 100%;
+        background: rgba(0,0,0,0.75);
+        backdrop-filter: blur(6px);
+        z-index: 100000;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Segoe UI', system-ui, sans-serif;
+        padding: 20px;
+    `;
+
+    const modal = document.createElement('div');
+    modal.style.cssText = `
+        background: #1a1d27;
+        border: 1px solid #2a3040;
+        border-radius: 16px;
+        max-width: 780px;
+        width: 100%;
+        max-height: 85vh;
+        display: flex;
+        flex-direction: column;
+        box-shadow: 0 24px 80px rgba(0,0,0,0.6);
+        overflow: hidden;
+    `;
+
+    modal.innerHTML = `
+        <div style="padding: 16px 24px; border-bottom: 1px solid #262b38; display: flex; justify-content: space-between; align-items: center; flex-shrink: 0;">
+            <div>
+                <h3 style="font-size: 18px; font-weight: 700; color: #e8edf5; margin: 0;">${p.title}</h3>
+                <span style="font-size: 11px; color: #6b7a8f;">${p.version}</span>
+            </div>
+            <button onclick="this.closest('#protocol-full-overlay').remove()" style="background: none; border: none; color: #6b7a8f; font-size: 24px; cursor: pointer; padding: 0 8px;">✕</button>
+        </div>
+        <div style="padding: 20px 24px; overflow-y: auto; flex: 1; font-size: 13px; line-height: 1.8; color: #c8d0dc;">
+            ${p.content}
+        </div>
+        <div style="padding: 12px 24px; border-top: 1px solid #262b38; display: flex; justify-content: flex-end; flex-shrink: 0;">
+            <button onclick="this.closest('#protocol-full-overlay').remove()" style="padding: 8px 24px; background: #3b82f6; color: #fff; border: none; border-radius: 6px; cursor: pointer; font-weight: 600;">我已阅读，关闭</button>
+        </div>
+    `;
+
+    overlay.appendChild(modal);
+    document.body.appendChild(overlay);
+
+    overlay.addEventListener('click', function(e) {
+        if (e.target === this) this.remove();
+    });
+}
+
+// ─── 协议弹窗控制逻辑 ───
+const overlayEl = document.getElementById('protocol-overlay');
+const checkboxes = document.querySelectorAll('.protocol-checkbox');
+const agreeBtn = document.getElementById('btn-agree');
+const STORAGE_KEY = 'autoresearch_protocol_agreed_v2';
+
+function hasAgreed() {
+    return localStorage.getItem(STORAGE_KEY) === 'true';
+}
+
+function allChecked() {
+    let checked = true;
+    checkboxes.forEach(cb => { if (!cb.checked) checked = false; });
+    return checked;
+}
+
+function updateAgreeBtn() {
+    if (allChecked()) {
+        agreeBtn.disabled = false;
+        agreeBtn.classList.add('active');
+        agreeBtn.textContent = '✅ 同意并继续';
+    } else {
+        agreeBtn.disabled = true;
+        agreeBtn.classList.remove('active');
+        agreeBtn.textContent = '请勾选全部协议';
+    }
+}
+
+checkboxes.forEach(cb => {
+    cb.addEventListener('change', function() {
+        const item = this.closest('.protocol-item');
+        if (this.checked) {
+            item.classList.add('checked');
+        } else {
+            item.classList.remove('checked');
+        }
+        updateAgreeBtn();
+    });
+});
+
+function agreeProtocol() {
+    if (!allChecked()) return;
+    localStorage.setItem(STORAGE_KEY, 'true');
+    overlayEl.classList.add('hidden');
+    console.log('✅ 用户已同意全部协议');
+}
+
+function declineProtocol() {
+    const really = confirm(
+        '⚠️ 拒绝协议将无法使用 AutoResearch。\n\n' +
+        '你可以在后续通过页面底部 "📋 协议" 链接重新阅读并同意。\n\n' +
+        '确定要拒绝吗？'
+    );
+    if (really) {
+        localStorage.setItem(STORAGE_KEY, 'false');
+        overlayEl.classList.add('hidden');
+        console.warn('⚠️ 用户拒绝了协议');
+        setStatus('⚠️ 请阅读并同意使用协议', true);
+    }
+}
+
+agreeBtn.addEventListener('click', agreeProtocol);
+
+// ─── 初始化 ───
+if (hasAgreed()) {
+    overlayEl.classList.add('hidden');
+    console.log('✅ 用户已同意协议，跳过弹窗');
+} else {
+    overlayEl.classList.remove('hidden');
+    checkboxes.forEach(cb => {
+        cb.checked = false;
+        cb.closest('.protocol-item').classList.remove('checked');
+    });
+    updateAgreeBtn();
+    console.log('📋 显示协议弹窗');
+}
+
+// ─── 底部"协议"入口 ───
+function addProtocolLink() {
+    const statusBar = document.getElementById('status');
+    if (statusBar) {
+        const link = document.createElement('span');
+        link.style.cssText = 'margin-left: 16px; color: #3b82f6; cursor: pointer; font-size: 12px;';
+        link.textContent = '📋 协议';
+        link.onclick = function() {
+            localStorage.setItem(STORAGE_KEY, 'false');
+            location.reload();
+        };
+        statusBar.appendChild(link);
+    }
+}
+setTimeout(addProtocolLink, 1000);
+
 </script>
 
 <!-- ── 公式识别模态 ── -->
@@ -1673,18 +3024,102 @@ document.addEventListener('keydown', (e) => {
 </div>
 
 <!-- ── B 组模式选择模态 ── -->
-<div id="mode-picker-modal">
-  <div class="modal-box" style="max-width:420px">
+<!-- ── B-Agent Pipeline 设置模态 ── -->
+<div id="bp-modal">
+  <div class="modal-box">
     <div class="modal-header">
-      <h3 id="mode-picker-title">⚙️ 选择生成模式</h3>
-      <button class="modal-close" onclick="closeModePicker()">✕</button>
+      <h3>🚀 B-Agent 流水线</h3>
+      <button class="modal-close" onclick="closeBPSetup()">✕</button>
     </div>
     <div class="modal-body">
-      <p id="mode-picker-msg" style="color:#e0e0e0;margin-bottom:16px"></p>
-      <div style="display:flex;gap:12px">
-        <button class="btn-primary" id="mode-btn-append" style="flex:1;background:#1a3a4a">📎 追加 (append)<br><small style="color:#888">保留已有文件，追加新内容</small></button>
-        <button class="btn-danger" id="mode-btn-overwrite" style="flex:1;background:#5c1a1a">🗑️ 覆盖 (overwrite)<br><small style="color:#a88">清空旧文件后重建</small></button>
+      <div class="f-row">
+        <div class="f-grp">
+          <label>进入模式</label>
+          <select id="bp-entry-mode" onchange="onBPModeChange()">
+            <option value="from_topic">from_topic — 从课题开始</option>
+            <option value="from_research_question">from_research_question — 从研究问题开始</option>
+            <option value="from_literature">from_literature — 有文献</option>
+            <option value="from_draft">from_draft — 有草稿</option>
+            <option value="from_reviews">from_reviews — 有论文+审稿意见</option>
+          </select>
+        </div>
+        <div class="f-grp">
+          <label>论文类型</label>
+          <select id="bp-paper-type">
+            <option value="review">综述 (review)</option>
+            <option value="empirical">实证 (empirical)</option>
+            <option value="conceptual">概念 (conceptual)</option>
+          </select>
+        </div>
       </div>
+
+      <div class="f-row">
+        <div class="f-grp" style="flex:2">
+          <label>论文主题 <span style="color:#e94560">*</span></label>
+          <input type="text" id="bp-topic" placeholder="如: 大语言模型在学术写作中的可靠性" />
+        </div>
+        <div class="f-grp">
+          <label>语言</label>
+          <select id="bp-language">
+            <option value="zh-CN">中文 (zh-CN)</option>
+            <option value="en">英文 (en)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="f-grp">
+          <label>目标阶段</label>
+          <select id="bp-target-stage">
+            <option value="HANDOFF_TO_C">HANDOFF_TO_C — 完整流水线</option>
+            <option value="DRAFTING">DRAFTING — 到生成初稿</option>
+            <option value="REVIEW">REVIEW — 到审稿</option>
+            <option value="REVISION">REVISION — 到修订</option>
+            <option value="INTEGRITY_AUDIT">INTEGRITY_AUDIT — 到完整性审查</option>
+            <option value="FINAL_AUDIT">FINAL_AUDIT — 到终审</option>
+          </select>
+        </div>
+        <div class="f-grp">
+          <label>目标字数</label>
+          <input type="number" id="bp-target-words" value="6000" min="1000" max="50000" />
+        </div>
+      </div>
+
+      <div class="f-row">
+        <div class="f-grp">
+          <label>引用数量</label>
+          <input type="number" id="bp-ref-count" value="10" min="0" max="50" />
+        </div>
+        <div class="f-grp">
+          <label>&nbsp;</label>
+          <div class="c-row" style="padding-top:6px">
+            <label><input type="checkbox" id="bp-allow-web-search" checked /> 允许联网检索</label>
+            <label><input type="checkbox" id="bp-auto-approve" /> 自动批准</label>
+          </div>
+        </div>
+      </div>
+
+      <div class="f-grp" style="margin-bottom:6px">
+        <label>额外约束（可选）</label>
+        <textarea id="bp-constraints" rows="2" placeholder="如: 使用 IEEE 格式、需包含伪代码、重点突出方法部分…"></textarea>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="closeBPSetup()">取消</button>
+      <button class="btn-submit" onclick="submitBPipeline()">🚀 创建并启动</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── B-Agent 产物查看模态 ── -->
+<div id="bp-art-modal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3 id="bp-art-title">产物查看</h3>
+      <button class="modal-close" onclick="closeBPArtifact()">✕</button>
+    </div>
+    <div class="modal-body">
+      <pre id="bp-art-content">加载中…</pre>
     </div>
   </div>
 </div>

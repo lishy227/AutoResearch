@@ -154,14 +154,15 @@ def sample_peers(
     # 候选池
     peer_contents: list[str] = []
 
+    neighbors = graph.section_neighbors(section.id)
+
     # 优先：同父节兄弟
-    siblings = graph._siblings.get(section.id, [])
-    for sib in siblings:
+    for sib in neighbors.get("siblings", []):
         if sib.content:
             peer_contents.append(sib.content[:max_chars_per])
 
     # 其次：父节的其他子节（递归）
-    parent = graph._parent.get(section.id)
+    parent = neighbors.get("parent")
     if parent is not None:
         for child in parent.children:
             if child.id != section.id and child.content:

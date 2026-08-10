@@ -1,0 +1,12 @@
+{
+  "_meta": {
+    "task": "polish",
+    "project": "cn-test-paper",
+    "created_at": "2026-07-25T01:03:00Z",
+    "scope": "full"
+  },
+  "selection": null,
+  "context": "中文科技论文写作，学术风格，涉及 CNN 和 Transformer 方法对比",
+  "style": "academic",
+  "intent": "保持学术严谨性的同时，使语言更流畅自然"
+}

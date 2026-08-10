@@ -1,0 +1,4 @@
+interface:
+  display_name: "Search Literature"
+  short_description: "Discover academic candidates with a search log"
+  default_prompt: "Use $search-literature to discover academic candidates from actual search results, preserve observed metadata, and record all queries, failures, and access limitations."

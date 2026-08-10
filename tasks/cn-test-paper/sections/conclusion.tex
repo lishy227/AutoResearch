@@ -1,0 +1,26 @@
+\section{结论与展望}\label{sec:conclusion}
+
+本文系统综述了基于深度学习的图像分类方法从CNN到Transformer的发展历程，
+并在ImageNet和ChestX-ray14两个数据集上进行了全面的实验对比。
+实验结果表明，Swin Transformer在自然图像和医疗影像两个领域均取得了最优的分类性能。
+
+具体而言，本文的主要工作包括：
+
+\begin{enumerate}
+    \item 梳理了ResNet、DenseNet、EfficientNet等主流CNN架构的设计思想和演进路线。
+    \item 分析了ViT和Swin Transformer的核心技术，包括自注意力机制和移动窗口策略。
+    \item 通过全面的实验对比，验证了Transformer系列模型在图像分类任务上相对于传统CNN的优越性。
+    \item 探讨了深度学习模型在医疗影像分类中的适用性和选型建议。
+\end{enumerate}
+
+尽管取得了以上成果，本文的工作仍存在以下局限性：
+
+首先，本文仅比较了公开数据集上的分类精度，未在真实的临床环境中进行评估。
+医疗影像的临床部署需要综合考虑模型准确性、推理速度、可解释性等多方面因素。
+
+其次，本文未探索近年来涌现的基于自监督预训练的方法，如MAE（Masked Autoencoder）、
+SimCLR等。自监督方法有望在标注稀缺的医疗场景中发挥重要作用。
+
+最后，模型的可解释性仍是深度学习在医疗领域应用的重要挑战。
+未来工作将结合Grad-CAM等可视化方法\cite{selvaraju2017grad}和注意力图分析，
+深入探索模型在医疗影像上的决策机制，推动深度学习技术在临床诊断中的安全落地。

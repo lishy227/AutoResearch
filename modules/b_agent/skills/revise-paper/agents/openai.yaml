@@ -1,0 +1,4 @@
+interface:
+  display_name: "Revise Paper"
+  short_description: "Apply grounded revisions with exact change logs"
+  default_prompt: "Use $revise-paper to resolve every roadmap item with available evidence only and keep the revised paper, change log, and author responses fully consistent."

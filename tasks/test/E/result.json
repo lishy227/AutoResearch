@@ -1,0 +1,21 @@
+{
+  "next": "polish",
+  "done": [
+    "nature-polishing",
+    "nature-citation",
+    "nature-figure"
+  ],
+  "notes": "初稿完成 → 调用 nature-polishing (12 步 checklist 润色) + nature-citation (引用补充) + nature-figure (图表审核)\n\n待调用 Skill (3 个): nature-polishing, nature-citation, nature-figure",
+  "skills_to_invoke": {
+    "skills": [
+      "nature-polishing",
+      "nature-citation",
+      "nature-figure"
+    ],
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\test",
+    "context": "论文目录: C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\test\n\n## 章节结构\n- 讨论与结论 [723 字符, 12 引用]\n- 伦理挑战与治理框架 [1715 字符, 29 引用]\n- 引言 [1236 字符, 7 引用]\n- AI生成论文的检测方法 [1243 字符, 2 引用]\n- AI生成论文的技术基础 [1796 字符, 11 引用]\n\n共 13 篇引用文献\n\n⚠ 缺失 bib 条目: Dwivedi2023So, Lund2023ChatGPT, Perkins2023Academic, Cotton2024Chatting, Cotton2023Chatting, Dergaa2023From, Hosseini2024Using, Yusuf2024Generative, Bozkurt2024GenAI, DiazRodriguez2023Connecting",
+    "checkpoint": "draft_done",
+    "intent": ""
+  },
+  "gates": []
+}

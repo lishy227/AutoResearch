@@ -1,0 +1,7 @@
+{
+  "id": "write-sections", "version": "1.0.0", "description": "依据章节契约撰写可追踪的 LaTeX 论文初稿",
+  "stage": "DRAFTING", "agent_role": "academic_writer",
+  "input_contract": "references/input-schema.json", "output_contract": "references/output-schema.json",
+  "required_capabilities": ["artifact_read", "artifact_write"], "dependencies": ["plan-paper"],
+  "validators": ["draft-integrity"], "retry_policy": {"max_attempts": 2}, "artifact_name": "paper_draft"
+}

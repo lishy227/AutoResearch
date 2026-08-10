@@ -55,7 +55,7 @@ from typing import Optional
 
 @dataclass
 class Suggestion:
-    """Writefull Language API 返回的单条修改建议。"""
+    """单条修改建议（Writefull API / DeepSeek LLM 通用）。"""
     start: int
     """字符偏移起点 (0-based, inclusive)"""
     end: int
@@ -70,6 +70,8 @@ class Suggestion:
     """修改原因说明（英文）"""
     confidence: float = 1.0
     """Writefull 给的置信度 (0.0-1.0)"""
+    line: int = 0
+    """1-based 行号（LLM 报告的行号；Writefull 路径为 0，由定位兜底计算）"""
 
 
 @dataclass
@@ -142,10 +144,13 @@ def suggestion_to_check_result(sug: Suggestion, text: str, source: str = "writef
     """将 Writefull API 返回的 Suggestion 转为前端 CheckResult 格式。
 
     定位策略:
-      - 如果 start/end 有效（>0），则按字符偏移计算行号
-      - 如果 start/end 无效（=0），则尝试在原文中搜索 original 文本来定位
+      - 优先使用 LLM 报告的行号 sug.line（>0 时）
+      - 否则如果 start/end 有效（>0），则按字符偏移计算行号
+      - 否则尝试在原文中搜索 original 文本来定位
     """
-    if sug.start > 0 and sug.end > sug.start:
+    if sug.line > 0:
+        line = sug.line
+    elif sug.start > 0 and sug.end > sug.start:
         line = text[:sug.start].count('\n') + 1
     elif sug.original:
         pos = text.find(sug.original)
@@ -330,7 +335,7 @@ def paraphrase_result_to_frontend(result: ParaphraseResult) -> dict:
 
 @dataclass
 class CitationIssue:
-    """单条引用遗漏问题。
+    r"""单条引用遗漏问题。
 
     Writefull Cite 三阶段审计流水线（任务拆解 P17）:
       1. Claim 识别 — Writefull Cite API 判断「常识」vs「需要引用的观点」(高召回率)

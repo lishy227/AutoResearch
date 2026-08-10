@@ -1,0 +1,45 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[UTF8]{ctex}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+\usepackage{booktabs}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{cite}
+
+\title{基于深度学习的图像分类方法及其在医疗影像中的应用研究}
+\author{
+  \IEEEauthorblockN{作者姓名}
+  \IEEEauthorblockA{某某大学 计算机科学与技术学院\\
+  城市名, 国家\\
+  Email: author@example.com}
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+图像分类是计算机视觉领域的核心任务之一。本文系统综述了基于深度学习的图像分类方法，
+从卷积神经网络（CNN）到视觉 Transformer（ViT）的发展脉络，并重点探讨了这些方法在
+医疗影像诊断中的实际应用。实验结果表明，在公共数据集 ImageNet 和医疗影像数据集
+ChestX-ray14 上，ResNet-50 和 Swin Transformer 分别取得了最优的分类性能。
+本文的工作为医疗影像辅助诊断系统的选型提供了技术参考。
+\end{abstract}
+
+\begin{IEEEkeywords}
+图像分类, 深度学习, 卷积神经网络, Vision Transformer, 医疗影像分析
+\end{IEEEkeywords}
+
+% ========== 章节文件 ==========
+\input{sections/intro.tex}
+\input{sections/related.tex}
+\input{sections/method.tex}
+\input{sections/experiments.tex}
+\input{sections/conclusion.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}

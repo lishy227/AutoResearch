@@ -1,0 +1,4 @@
+interface:
+  display_name: "Verify Sources"
+  short_description: "Verify source identity, provenance, and relevance"
+  default_prompt: "Use $verify-sources to conservatively verify every candidate, preserve immutable metadata, explain conflicts, and generate unique ASCII citation keys only for verified sources."

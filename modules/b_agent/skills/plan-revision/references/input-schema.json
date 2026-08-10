@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["review_reports", "available_material_ids"],
+  "properties": {
+    "review_reports": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"type": "object", "required": ["reviewer_role", "findings"]}
+    },
+    "available_material_ids": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "entry_mode": {"type": "string"},
+    "paper_type": {"type": "string"},
+    "language": {"type": "string"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["figure_plan", "claims", "experiment_results"],
+  "properties": {
+    "figure_plan": {"type": "array", "items": {"type": "object", "required": ["figure_id", "purpose", "data_source_ids"]}},
+    "claims": {"type": "array", "items": {"type": "object", "required": ["claim_id"]}},
+    "experiment_results": {"type": "array", "items": {"type": "object", "required": ["experiment_id"]}}
+  },
+  "additionalProperties": false
+}

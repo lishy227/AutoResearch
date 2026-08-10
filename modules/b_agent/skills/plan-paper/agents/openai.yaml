@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Paper"
+  short_description: "Create an evidence-bound paper writing contract"
+  default_prompt: "Use $plan-paper to produce a claim-traceable outline that assigns every usable claim or explicitly excludes it against the approved scope, with section contracts, word budget, and an evidence-backed figure plan."

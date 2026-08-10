@@ -1,0 +1,4 @@
+interface:
+  display_name: "Clarify Research Question"
+  short_description: "Build a scoped, answerable research brief"
+  default_prompt: "Use $clarify-research-question to turn the approved topic into a scoped, method-consistent, schema-valid research brief without inventing facts or materials."

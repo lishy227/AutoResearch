@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema", "type": "object",
+  "required": ["draft", "claims", "verified_source_ids", "experiment_ids", "section_contracts"],
+  "properties": {
+    "draft": {"type": "object", "required": ["main_tex", "sections", "manifest"]},
+    "claims": {"type": "array"}, "verified_source_ids": {"type": "array", "items": {"type": "string"}},
+    "experiment_ids": {"type": "array", "items": {"type": "string"}}, "section_contracts": {"type": "array"},
+    "current_date": {"type": "string", "format": "date"},
+    "current_year": {"type": "integer", "minimum": 1900},
+    "language": {"type": "string"},
+    "autolib_structural_report": {"type": "object"}
+  }, "additionalProperties": false
+}

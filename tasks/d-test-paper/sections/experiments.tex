@@ -1,0 +1,53 @@
+\section{实验与分析}\label{sec:experiments}
+
+\subsection{实验设置}
+
+我们在三个公开的农作物病虫害数据集上进行了实验：PlantVillage、AI Challenger 病虫害数据集和自建数据集。所有模型均使用 PyTorch 框架实现，训练时使用 Adam 优化器，初始学习率设置为 0.001。实验环境为 NVIDIA RTX 3090 显卡。
+
+\subsection{对比实验}
+
+为了验证所提方法的有效性，我们将其与多种基线方法进行了对比，包括 VGGNet、ResNet-50、EfficientNet 和 Swin Transformer。实验结果如表\ref{tab:results}所示。
+
+\begin{table}[h]
+\centering
+\caption{不同方法在三个数据集上的识别准确率}
+\label{tab:results}
+\begin{tabular}{lccc}
+\toprule
+方法 & PlantVillage & AI Challenger & 自建数据集 \\
+\midrule
+VGGNet & 92.3\% & 71.5\% & 78.2\% \\
+ResNet-50 & 95.1\% & 76.8\% & 83.5\% \\
+EfficientNet & 96.2\% & 78.9\% & 85.1\% \\
+Swin Transformer & 97.0\% & 80.2\% & 86.4\% \\
+本文方法 & 98.1\% & 83.6\% & 88.9\% \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从表中可以看出，本文方法在三个数据集上都取得了最优的结果。这主要是因为注意力模块能够有效的抑制背景干扰，使得模型专注于病虫害发生的区域。
+
+\subsection{消融实验}
+
+为了进一步验证各模块的有效性，我们进行了消融实验，结果如表\ref{tab:ablation}所示。
+
+\begin{table}[h]
+\centering
+\caption{消融实验结果}
+\label{tab:ablation}
+\begin{tabular}{lcc}
+\toprule
+配置 & 准确率(\%) & 参数量(M) \\
+\midrule
+ResNet-50 & 95.1 & 25.6 \\
++注意力模块 & 96.8 & 26.1 \\
++空间卷积 & 98.1 & 26.4 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+消融实验结果表明，注意力模块和空间卷积均能带来性能提升，其中空间卷积的贡献更为明显。The experimental results shows that our method achieves the best performance on all three datasets. We trained the model for 100 epochs and the training loss converged smoothly. However, the model still has some limitations, for example, it may misclassify images with complex backgrounds, which is a challenging problem and needs further research.
+
+\subsection{讨论}
+
+虽然本文方法取得了不错的识别效果，但仍然存在以下不足：首先，自建数据集的规模较小，实验结果可能存在一定的偶然性;其次，本文方法尚未在真实田间环境中进行验证，其实际部署效果有待检验。

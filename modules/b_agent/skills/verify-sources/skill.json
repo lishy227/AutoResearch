@@ -1,0 +1,14 @@
+{
+  "id": "verify-sources",
+  "version": "1.0.0",
+  "description": "核验学术来源身份、元数据和稳定标识符",
+  "stage": "EVIDENCE_COLLECTION",
+  "agent_role": "source_verifier",
+  "input_contract": "references/input-schema.json",
+  "output_contract": "references/output-schema.json",
+  "required_capabilities": ["web_search", "artifact_read", "artifact_write"],
+  "dependencies": ["search-literature"],
+  "validators": ["source-verification-integrity"],
+  "retry_policy": {"max_attempts": 2},
+  "artifact_name": "bibliography"
+}

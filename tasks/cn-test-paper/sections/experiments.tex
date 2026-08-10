@@ -1,0 +1,90 @@
+\section{实验与分析}\label{sec:experiments}
+
+\subsection{实验设置}\label{subsec:setup}
+
+本文选用两个具有代表性的数据集进行实验评估：
+
+\begin{itemize}
+    \item \textbf{ImageNet-1K}：包含约128万张训练图像和5万张验证图像，
+    覆盖1000个类别，是图像分类领域最权威的基准数据集之一。
+    \item \textbf{ChestX-ray14}：包含约11.2万张胸部X光片，覆盖14种胸部疾病，
+    采用图像级别的标签进行弱监督学习。
+\end{itemize}
+
+实验环境为：NVIDIA A100 GPU（40GB显存），PyTorch 2.0深度学习框架。
+训练超参数包括：SGD优化器，初始学习率0.1，权重衰减1e-4，批大小256，
+训练90个epoch，余弦退火学习率衰减策略。
+
+\subsection{ImageNet分类结果}\label{subsec:imagenet}
+
+表\ref{tab:imagenet_results}展示了不同模型在ImageNet-1K验证集上的
+Top-1和Top-5分类精度。
+
+\begin{table}[h]
+\centering
+\caption{ImageNet-1K验证集分类精度对比}\label{tab:imagenet_results}
+\begin{tabular}{lcccc}
+\toprule
+模型 & 参数量(M) & FLOPs(G) & Top-1(\%) & Top-5(\%) \\
+\midrule
+ResNet-18 & 11.7 & 1.8 & 69.76 & 89.08 \\
+ResNet-50 & 25.6 & 4.1 & 76.13 & 92.86 \\
+ResNet-101 & 44.5 & 7.6 & 77.37 & 93.54 \\
+DenseNet-121 & 7.9 & 2.9 & 74.98 & 92.26 \\
+EfficientNet-B4 & 19.3 & 4.3 & 82.57 & 96.08 \\
+ViT-B/16 & 86.6 & 16.9 & 81.07 & 95.32 \\
+Swin-T & 28.3 & 4.5 & 81.19 & 95.54 \\
+Swin-B & 87.8 & 15.4 & 83.42 & 96.45 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+从表\ref{tab:imagenet_results}中可以得出以下结论：
+
+第一，在CNN系列模型中，从ResNet-18到ResNet-101，随着网络深度增加，
+分类精度持续提升，但提升幅度逐渐减小，符合边际递减规律。
+
+第二，引入高效缩放策略的EfficientNet-B4以19.3M的参数量达到了
+82.57\%的Top-1精度，说明了合理的模型缩放策略的重要性。
+
+第三，Swin Transformer系列模型在参数量相近的情况下，普遍优于CNN模型。
+Swin-B以87.8M参数量取得了83.42\%的Top-1精度，在所有比较模型中表现最好。
+
+\subsection{医疗影像分类结果}\label{subsec:medical_results}
+
+表\ref{tab:chestxray_results}展示了不同模型在ChestX-ray14数据集上的
+平均AUC（Area Under the ROC Curve）值。
+
+\begin{table}[h]
+\centering
+\caption{ChestX-ray14数据集平均AUC对比}\label{tab:chestxray_results}
+\begin{tabular}{lcc}
+\toprule
+模型 & 平均AUC & 在肺炎检测上的AUC \\
+\midrule
+ResNet-50 & 0.823 & 0.869 \\
+ResNet-101 & 0.831 & 0.874 \\
+DenseNet-121 & 0.825 & 0.871 \\
+ViT-B/16 & 0.814 & 0.858 \\
+Swin-T & 0.836 & 0.882 \\
+Swin-B & 0.841 & 0.887 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+在医疗影像分类场景下，Swin Transformer同样表现最优。
+值得注意的是，ViT在医疗影像数据上的表现不及在自然图像上突出，
+这主要是由于医疗影像数据集规模较小，预训练的优势未能充分发挥。
+Swin Transformer的局部窗口注意力机制使其在小规模数据集上具有更好的泛化能力。
+
+\subsection{消融实验}\label{subsec:ablation}
+
+为验证Swin Transformer中移动窗口策略的有效性，我们进行了消融实验，
+结果如式\ref{eq:ablation}所示。
+
+\begin{equation}\label{eq:ablation}
+\Delta\text{Top-1} = \text{AUC}_{\text{with SW}} - \text{AUC}_{\text{w/o SW}} = 1.7\%
+\end{equation}
+
+去除移动窗口策略后，Swin-T的Top-1精度下降了1.7个百分点，
+证明了跨窗口信息交互对模型性能具有重要贡献。

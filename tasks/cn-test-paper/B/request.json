@@ -1,0 +1,14 @@
+{
+  "_meta": {
+    "task": "generate",
+    "project": "cn-test-paper",
+    "created_at": "2026-07-25T01:03:00Z"
+  },
+  "topic": "基于深度学习的图像分类方法及其在医疗影像中的应用研究",
+  "outline": "引言, 相关工作, 方法, 实验与分析, 结论与展望",
+  "ref_domains": ["计算机视觉", "深度学习", "医疗影像分析"],
+  "ref_count": 12,
+  "constraints": "中文 LaTeX，IEEE 会议格式，5 个章节",
+  "intent": "生成一篇系统对比 CNN 和 Transformer 图像分类方法的综述+实验论文",
+  "mode": "overwrite"
+}

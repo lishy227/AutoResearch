@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["candidates", "research_question", "minimum_verified_sources"],
+  "properties": {
+    "candidates": {"type": "array", "items": {"type": "object"}},
+    "research_question": {"type": "string", "minLength": 5},
+    "minimum_verified_sources": {"type": "integer", "minimum": 1, "maximum": 200}
+  },
+  "additionalProperties": false
+}

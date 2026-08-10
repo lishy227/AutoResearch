@@ -3,7 +3,6 @@
 """
 
 import uuid
-import shutil
 from pathlib import Path
 
 from fastapi import APIRouter, UploadFile, File, HTTPException
@@ -14,7 +13,10 @@ from server import TASKS_DIR as _ROOT  # WORK_DIR needs project root, not tasks/
 
 router = APIRouter()
 
-ROOT = _ROOT.parent  # AutoResearch 项目根
+# 显式定位项目根，不依赖 TASKS_DIR 的父目录推断（弱耦合）
+ROOT = Path(__file__).resolve().parent.parent.parent
+
+MAX_UPLOAD_BYTES = 20 * 1024 * 1024  # 20 MiB
 
 
 class FormulaResult(BaseModel):
@@ -36,8 +38,15 @@ async def recognize_formula(file: UploadFile = File(...)):
         raise HTTPException(400, f"不支持的格式: {ext}（支持 png/jpg/webp）")
 
     img_path = upload_dir / f"{uuid.uuid4().hex}{ext.lower()}"
+    size = 0
     with open(img_path, "wb") as f:
-        shutil.copyfileobj(file.file, f)
+        while chunk := file.file.read(1024 * 1024):
+            size += len(chunk)
+            if size > MAX_UPLOAD_BYTES:
+                f.close()
+                img_path.unlink(missing_ok=True)
+                raise HTTPException(413, "图片不能超过 20 MiB")
+            f.write(chunk)
 
     latex, error = do_recognize(str(img_path))
     if error:

@@ -1,11 +1,8 @@
 """
-请求路由 — 写入 request.json（B/C/D/E）
+请求路由 — 写入 request.json（C/D/E）
 
 注意：前端不直接调这些路由。
-B 走 /api/papers/{name}/generate → 写入 → 调 SSE 流式执行。
-C/D 整合在 /api/edit/preview 中。
-E 前端直接调 /api/request/E 写入。
-
+C/D 整合在 /api/edit/preview 中；E 前端直接调 /api/request/E 写入。
 保留这些路由作为备用入口（独立提交请求不执行）。模块同学也可用 curl 测试。
 """
 
@@ -16,17 +13,6 @@ from server import TASKS_DIR, check_project
 from server.services.request_svc import write_request
 
 router = APIRouter()
-
-
-class BRequest(BaseModel):
-    project: str
-    topic: str
-    outline: str = ""
-    ref_domains: list[str] = []
-    ref_count: int = 10
-    constraints: str = ""
-    intent: str = ""
-    mode: str = "append"
 
 
 class CRequest(BaseModel):
@@ -72,14 +58,6 @@ def _selection(body) -> dict | None:
         "start_line": body.start_line,
         "end_line": body.end_line,
     }
-
-
-@router.post("/B")
-async def submit_b(body: BRequest):
-    """B 组：仅写 request.json，不执行。"""
-    check_project(body.project)
-    write_request(body.project, "B", body.model_dump(exclude={"project"}))
-    return {"status": "ok", "message": f"tasks/{body.project}/B/request.json"}
 
 
 @router.post("/C")

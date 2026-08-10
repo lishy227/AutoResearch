@@ -1,0 +1,4 @@
+interface:
+  display_name: "Plan Literature Search"
+  short_description: "Design reproducible scholarly search queries"
+  default_prompt: "Use $plan-literature-search to create complementary, reproducible bibliographic queries from the approved research brief without inventing publications or result counts."
