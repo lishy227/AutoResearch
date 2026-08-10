@@ -5,7 +5,7 @@ AI 驱动的学术论文协作写作平台。基于 LaTeX，通过解析器提�
 ## 架构
 
 ```
-autolib/          ← 核心引擎（LaTeX 解析、知识图谱、纯文本剥离、nature-skills 封装）
+autolib/          ← 核心引擎（LaTeX 解析、知识图谱、纯文本剥离、nature-skills 封装、任务取消机制）
 modules/          ← AI 处理模块（B/C/D/E 组，各自实现）
 server/           ← FastAPI 后端（路由 + 服务）
 frontend/         ← Web 编辑器（单 HTML 文件）
@@ -19,7 +19,7 @@ cache/            ← 论文 PDF 缓存
 pip install -r requirements.txt
 # 配置 .env（从 .env.example 复制）：
 #   SIMPLETEX_TOKEN       公式识别
-#   LLM_API_KEY/BASE_URL  B/D 组 LLM（如 DeepSeek）
+#   LLM_API_KEY/BASE_URL  B/C/D 组 LLM（如 DeepSeek），LLM_MODEL 默认 deepseek-chat
 uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 # 浏览器打开 http://127.0.0.1:8000
 ```
@@ -40,10 +40,11 @@ uvicorn server.main:app --reload --host 0.0.0.0 --port 8000
 | `nature_skills/` | **SkillExecutor 封装层**。把 nature-skills（polishing/reviewer/citation/academic-search 4 个核心 skill）封装为可编程 API：loader 解析 SKILL.md+manifest.yaml → resolver 轴值检测+碎片选择 → context_builder 注入 DocGraph 论文上下文 → 组装最终 prompt。只拼 prompt，不调 LLM、不写文件。 |
 | `paper_cache.py` | 论文 PDF 缓存管理器。文件系统-based，进程内单例。 |
 | `arxiv_downloader.py` | ArXiv 论文下载器。给定 ID → 下载 PDF → 缓存。 |
+| `cancel.py` | **任务取消协作机制**。`TaskCancelled` 异常 + `check_cancel()` 检查函数；C/D/E 模块在关键循环点调用，任务路由捕获后转为 SSE cancelled 事件。 |
 
 ### modules — AI 处理模块
 
-四组各自实现自己的处理逻辑，对外暴露单一入口函数 `run(paper_dir, progress=None)`，任务从 `tasks/{project}/{组}/request.json` 读取。
+四组各自实现自己的处理逻辑，对外暴露单一入口函数 `run(paper_dir, progress=None, cancel_event=None)`，任务从 `tasks/{project}/{组}/request.json` 读取。C/D/E 支持协作取消：传 `cancel_event`（threading.Event）后在关键循环点检查，已取消则抛 `TaskCancelled`（见 `autolib/cancel.py`）。
 
 | 模块 | 状态 | 职责 |
 |---|---|---|
@@ -173,10 +174,11 @@ pip install pytest
 pytest tests/ -q
 ```
 
-覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性、E 组 6 道 Gate 与阻断语义、C 组润色（env 惰性读取 / preamble 剥离 / API 降级）、取消机制（autolib.cancel + C 组 full 分块环境保护 + cancel 端点）。当前 **196 用例全绿**。
+覆盖：latex_parser（含边界用例）、doc_graph（含压力）、merge_svc、D 组 6 大能力（LLM 假响应注入，不触网）、llm_service JSON 容错与配置（含截断恢复/非法转义）、D 组全文分块/行号映射/语言识别/并发容错、tex_text 剥离与行号一致性、E 组 6 道 Gate 与阻断语义 + SkillRegistry 裁剪、C 组润色（env 惰性读取 / preamble 剥离 / API 降级 / full 分块）、取消机制（autolib.cancel + cancel 端点）、server 路径安全（穿越/前缀 bug）。当前 **200 用例全绿**。
 
 ## 已知限制
 
+- `git_revert` 为 `git reset --hard`：直接销毁中间提交，误操作不可恢复（每一步自动 commit 的机制下需谨慎，建议后续改 revert 语义或加二次确认）
 - 任务取消为**块粒度**：C/D/E 在关键循环点检查取消信号，正在执行的单个 LLM 请求无法中断（等当前块完成，下一块前生效）
 - D 组默认走 DeepSeek（.env 配 LLM_API_KEY）；`D_LANG_SERVICE=mock` 可切离线模式（mock 仅覆盖选区检查，全文检查走 LLM）
 - D 组并发（max_workers=3）下**术语一致性**（跨块维度）检查变弱 —— 已知可接受牺牲
