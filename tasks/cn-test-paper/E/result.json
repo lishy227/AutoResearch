@@ -1,9 +1,13 @@
 {
-  "next": "compile",
+  "next": "check",
   "done": [
     "gates_6"
   ],
-  "notes": "全部 Gate 通过 → 最终编译。可选 nature-paper2ppt / nature-paper-to-patent 生成衍生输出。\n未通过 Gate: G3",
+  "notes": "⛔ 质量门未全部通过，流转被阻断 (通过 5/6，未通过: G3)\n建议下一步: 回到「质量检查」阶段修复后重新运行 Gate",
+  "gate_blocked": true,
+  "blocked_gates": [
+    "G3"
+  ],
   "skills_to_invoke": null,
   "gates": [
     {

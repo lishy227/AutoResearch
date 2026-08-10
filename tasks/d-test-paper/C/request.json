@@ -1,0 +1,13 @@
+{
+  "_meta": {
+    "task": "polish",
+    "project": "d-test-paper",
+    "paper_dir": "C:\\Users\\25484\\.openclaw\\workspace\\文件\\AutoResearch\\tasks\\d-test-paper",
+    "created_at": "2026-08-09T14:47:20Z",
+    "scope": "full"
+  },
+  "selection": null,
+  "context": "# 论文结构\n- 引言 (529 字符) [id=sec:intro]\n- 方法 (508 字符) [id=sec:method]\n  - 问题定义 (88 字符) [id=untitled]\n  - 整体框架 (99 字符) [id=untitled]\n  - 注意力模块 (190 字符) [id=untitled]\n  - 损失函数 (81 字符) [id=untitled]\n- 实验与分析 (1,271 字符) [id=sec:experiments]\n  - 实验设置 (140 字符) [id=untitled]\n  - 对比实验 (447 字符) [id=tab:results]\n  - 消融实验 (547 字符) [id=tab:ablation]\n  - 讨论 (90 字符) [id=untitled]",
+  "style": "academic",
+  "intent": ""
+}
